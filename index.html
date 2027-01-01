@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathsFolio</title>
+  <style>
+    :root {
+      --bg: #070B0E;
+      --surface: rgba(15, 22, 28, 0.94);
+      --surface-2: rgba(22, 32, 41, 0.96);
+      --surface-3: rgba(26, 40, 54, 0.98);
+      --border: rgba(240, 248, 255, 0.14);
+      --border-blue: rgba(0, 144, 255, 0.36);
+      --text: #F0F8FF;
+      --text-muted: #8FA7B8;
+      --accent: #0090FF;
+      --accent-bright: #3DB2FF;
+      --accent-2: #005EAB;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 14% 12%, rgba(0, 144, 255, 0.14), transparent 36%),
+        radial-gradient(circle at 86% 18%, rgba(0, 94, 171, 0.22), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(0, 48, 82, 0.35), transparent 50%),
+        linear-gradient(to right, rgba(0, 144, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 144, 255, 0.045) 1px, transparent 1px);
+      background-size: auto, auto, auto, 36px 36px, 36px 36px;
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: rgba(7, 11, 14, 0.96);
+      border-bottom: 1px solid var(--border-blue);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+      padding: 12px 16px;
+      contain: layout style;
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background-color: var(--surface-3);
+      border: 1.5px solid var(--accent-bright);
+      box-shadow: 0 0 14px rgba(0, 144, 255, 0.25);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .brand-main {
+      font-size: clamp(22px, 2.8vw, 28px);
+      font-weight: 800;
+      color: var(--accent-bright);
+      letter-spacing: 0.4px;
+      text-shadow: 0 0 14px rgba(0, 144, 255, 0.4);
+    }
+
+    .brand-teacher { font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
+    .brand-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .tab-btn {
+      background-color: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); border-color: var(--accent-bright); transform: translateY(-1px); box-shadow: 0 0 12px rgba(0, 144, 255, 0.22); }
+    .tab-btn.active { background-color: var(--accent-2); color: var(--text); border-color: var(--accent-bright); box-shadow: 0 0 16px rgba(0, 144, 255, 0.35); }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 18px 16px 40px; }
+    .tab-panel { display: none; contain: layout style; }
+    .tab-panel.active { display: block; }
+    .tab-panel:not(.active) { content-visibility: auto; contain-intrinsic-size: auto 720px; }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(240, 248, 255, 0.08), 0 10px 28px rgba(0, 0, 0, 0.35);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      contain: layout style;
+    }
+
+    .card-title { font-size: 19px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+    .card-desc { font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px; }
+
+    .btn-primary {
+      background-color: var(--accent-2);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      box-shadow: 0 0 14px rgba(0, 144, 255, 0.26);
+      padding: 9px 18px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent);
+      border-color: var(--accent-bright);
+      color: #070B0E;
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px rgba(61, 178, 255, 0.45);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-2);
+      color: var(--accent-bright);
+      border: 1px solid var(--border-blue);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-secondary:hover { border-color: var(--accent-bright); color: var(--text); background-color: rgba(0, 144, 255, 0.14); }
+
+    .pill {
+      background-color: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .pill:hover { color: var(--text); border-color: var(--accent-bright); background-color: rgba(0, 144, 255, 0.08); }
+    .pill.active { background-color: var(--accent-2); color: var(--text); border-color: var(--accent-bright); box-shadow: 0 0 12px rgba(0, 144, 255, 0.3); }
+
+    input[type="text"], input[type="number"], select, textarea {
+      background-color: rgba(7, 11, 14, 0.88);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 14px;
+      outline: none;
+      width: 100%;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 0 3px rgba(0, 144, 255, 0.2);
+    }
+    .label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; font-weight: 500; }
+
+    /* Extra Lessons & Theorems */
+    .extra-lesson-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .extra-sketch-box {
+      background-color: rgba(7, 11, 14, 0.88);
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: inset 0 0 18px rgba(0, 144, 255, 0.08);
+    }
+    .extra-boxes-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .extra-textarea { font-size: 15px !important; line-height: 1.65 !important; min-height: 112px; resize: vertical; }
+    .extra-label { display: block; font-size: 14.5px; font-weight: 700; color: var(--accent-bright); margin-bottom: 6px; }
+
+    .theorem-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .theorem-card {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 15px;
+    }
+    .theorem-card h3 { font-size: 15.5px; color: var(--accent-bright); margin-bottom: 6px; }
+    .theorem-text { font-size: 13.5px; color: var(--text); margin-bottom: 10px; line-height: 1.5; }
+    .theorem-svg-box {
+      background-color: rgba(7, 11, 14, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .lesson-footer-note {
+      background-color: var(--surface);
+      border: 1px solid var(--border-blue);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+    .lesson-footer-textarea { font-size: 14px !important; line-height: 1.55 !important; resize: vertical; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      background-color: var(--surface);
+      border: 1px dashed var(--accent);
+      box-shadow: inset 0 1px 0 rgba(240, 248, 255, 0.1), 0 0 28px rgba(0, 144, 255, 0.14);
+      border-radius: var(--radius);
+      padding: 46px 22px;
+      text-align: center;
+      margin-bottom: 10px;
+      overflow: hidden;
+      contain: layout paint;
+    }
+    .hero-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.34; pointer-events: none; z-index: 0; }
+    .hero-overlay { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(0, 94, 171, 0.25), rgba(7, 11, 14, 0.72)); pointer-events: none; z-index: 1; }
+    .hero-content { position: relative; z-index: 2; }
+    .hero h1 { font-size: clamp(26px, 4vw, 40px); font-weight: 800; margin-bottom: 8px; color: var(--text); }
+    .hero h1 span { color: var(--accent-bright); text-shadow: 0 0 18px rgba(0, 144, 255, 0.5); }
+    .hero p { max-width: 640px; margin: 0 auto 20px; color: var(--text-muted); font-size: 15px; }
+
+    .bird-lane { position: relative; height: 78px; margin-bottom: 10px; overflow: hidden; pointer-events: none; contain: layout style paint; }
+    .bird-unit { position: absolute; left: 0; top: 0; width: 68px; height: 44px; will-change: transform; transform: translate3d(0, 12px, 0); filter: drop-shadow(0 0 8px rgba(0, 144, 255, 0.38)); }
+    .wing-flap { transform-origin: 28px 21px; animation: flapSmooth 0.62s ease-in-out infinite; }
+    .wing-flap-2 { transform-origin: 28px 21px; animation: flapSmooth 0.72s ease-in-out 0.18s infinite; }
+    @keyframes flapSmooth { 0%, 100% { transform: rotate(6deg); } 50% { transform: rotate(-28deg); } }
+    @media (prefers-reduced-motion: reduce) { .bird-unit, .wing-flap, .wing-flap-2 { animation: none; } }
+
+    .home-photo-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
+    .ratio-16-9 { aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-blue); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35); background-color: var(--surface-2); }
+    .ratio-16-9 img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .lesson-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 12px; }
+    .lesson-item { background-color: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 12px; padding: 15px; text-align: left; cursor: pointer; transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease; }
+    .lesson-item:hover { border-color: var(--accent-bright); background-color: rgba(0, 144, 255, 0.08); transform: translateY(-2px); box-shadow: 0 0 18px rgba(0, 144, 255, 0.22); }
+    .lesson-name { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    .lesson-tag { font-size: 12px; color: var(--text-muted); }
+    .lesson-panel { display: none; }
+    .lesson-panel.active { display: block; }
+
+    .profiles-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 18px; }
+    .profile-card { background-color: var(--surface); border: 1px solid var(--border); box-shadow: inset 0 1px 0 rgba(240, 248, 255, 0.08), 0 10px 24px rgba(0, 0, 0, 0.32); border-radius: var(--radius); padding: 18px; display: flex; gap: 16px; align-items: flex-start; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .profile-card:hover { border-color: var(--border-blue); transform: translateY(-2px); }
+    .profile-photo { width: 96px; height: 96px; aspect-ratio: 1 / 1; border-radius: 12px; object-fit: cover; border: 2px solid var(--accent-bright); box-shadow: 0 0 14px rgba(0, 144, 255, 0.26); background-color: var(--surface-3); flex-shrink: 0; display: block; }
+    .profile-info { flex: 1; min-width: 0; }
+    .profile-name { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+    .profile-role { font-size: 12px; color: var(--accent-bright); font-weight: 600; margin-bottom: 10px; }
+    .profile-meta { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; word-break: break-word; }
+    .profile-meta strong { color: var(--text); }
+    .profile-socials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .social-link { display: inline-block; background-color: var(--surface-2); color: var(--accent-bright); border: 1px solid var(--border-blue); padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; text-decoration: none; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+    .social-link:hover { border-color: var(--accent-bright); background-color: rgba(0, 144, 255, 0.14); color: var(--text); }
+
+    .wa-channel-btn {
+      background-color: #0090FF;
+      color: #070B0E;
+      border-color: #3DB2FF;
+      box-shadow: 0 0 12px rgba(0, 144, 255, 0.3);
+    }
+    .wa-channel-btn:hover { background-color: #3DB2FF; color: #070B0E; border-color: #F0F8FF; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+
+    .canvas-wrap { position: relative; background-color: #070B0E; border: 1px solid var(--border-blue); border-radius: 10px; overflow: hidden; }
+    #graphCanvas { display: block; width: 100%; height: 370px; cursor: crosshair; }
+    .graph-tooltip { position: absolute; top: 0; left: 0; pointer-events: none; background-color: rgba(22, 32, 41, 0.96); border: 1px solid var(--accent-bright); color: var(--text); font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 4px 8px; border-radius: 6px; display: none; transform: translate3d(0, 0, 0); white-space: nowrap; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 12px; color: var(--text-muted); }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+    .feature-row { padding: 10px 8px; border-bottom: 1px solid var(--border); border-left: 2px solid transparent; }
+    .feature-row:last-child { border-bottom: none; }
+    .feature-label { font-size: 12px; color: var(--text-muted); }
+    .feature-value { font-size: 14.5px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent-bright); margin-top: 2px; word-break: break-word; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border-blue); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+    th, td { padding: 6px 8px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); min-width: 60px; }
+    th { background-color: var(--surface-3); color: var(--accent-bright); }
+    td.root-cell { background-color: rgba(52, 211, 153, 0.16); color: var(--green); font-weight: 700; }
+    td.yint-cell { background-color: rgba(251, 191, 36, 0.14); color: var(--yellow); font-weight: 700; }
+    .tbl-y-input { width: 56px !important; padding: 4px !important; text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px !important; background-color: transparent !important; border: 1px solid transparent !important; color: inherit !important; border-radius: 6px !important; }
+    .tbl-y-input:hover, .tbl-y-input:focus { border-color: var(--accent-bright) !important; background-color: #070B0E !important; }
+
+    .op-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+    .op-btn { background-color: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .op-btn.active { background-color: var(--accent-2); border-color: var(--accent-bright); color: var(--text); }
+    .venn-box { background-color: rgba(7, 11, 14, 0.88); border: 1px solid var(--border-blue); border-radius: 10px; padding: 12px; text-align: center; }
+    .set-result-box { background-color: rgba(52, 211, 153, 0.12); border: 1px solid var(--green); border-radius: 9px; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--green); font-weight: 700; font-size: 15px; margin: 12px 0; word-break: break-word; }
+    .set-detail-pre { background-color: rgba(7, 11, 14, 0.88); border: 1px solid var(--border); border-radius: 9px; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.7; color: var(--text); overflow-x: auto; }
+    .tip-box { background-color: rgba(0, 144, 255, 0.08); border-left: 3px solid var(--accent-bright); padding: 10px 12px; border-radius: 6px; font-size: 13px; color: var(--text-muted); }
+
+    .solid-sketch-panel { display: none; margin-top: 14px; background-color: rgba(7, 11, 14, 0.9); border: 1px dashed var(--accent); border-radius: 12px; padding: 16px; }
+    .solid-sketch-panel.visible { display: grid; grid-template-columns: 260px 1fr; gap: 16px; align-items: center; }
+    .solid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .solid-card { background-color: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 16px; }
+    .solid-card h3 { font-size: 16px; color: var(--accent-bright); margin-bottom: 8px; }
+    .formula-line { background-color: rgba(7, 11, 14, 0.85); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; margin-bottom: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .formula-line span { display: block; font-family: system-ui, sans-serif; font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
+
+    .shape-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+    .shape-card { background-color: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 15px; }
+    .shape-card h3 { font-size: 16px; color: var(--accent-bright); margin-bottom: 8px; }
+    .shape-svg-box { background-color: rgba(7, 11, 14, 0.88); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; margin-bottom: 10px; }
+
+    .const-stage { background-color: rgba(7, 11, 14, 0.92); border: 1px dashed var(--accent); border-radius: 12px; padding: 12px; text-align: center; }
+    #constCanvas { width: 100%; max-width: 680px; height: 350px; display: block; margin: 0 auto; }
+    .step-badge { background-color: var(--surface-3); border: 1px solid var(--accent-bright); color: var(--accent-bright); padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+
+    .formula-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .f-card { background-color: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 16px; }
+    .f-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .f-badge { background-color: var(--surface-3); border: 1px solid var(--border-blue); color: var(--accent-bright); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+    .copy-btn { background-color: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); border-radius: 6px; padding: 3px 9px; font-size: 12px; cursor: pointer; }
+    .f-expr { background-color: rgba(7, 11, 14, 0.88); border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; margin: 10px 0 8px; color: var(--text); }
+
+    .calc-wrap { max-width: 440px; margin: 0 auto; }
+    .calc-screen { background-color: rgba(7, 11, 14, 0.94); border: 1px solid var(--border-blue); border-radius: 10px; padding: 14px; text-align: right; margin-bottom: 12px; min-height: 82px; }
+    .calc-expr { font-size: 13px; color: var(--text-muted); min-height: 20px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+    .calc-out { font-size: 30px; font-weight: 700; color: var(--accent-bright); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+    .calc-keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .ckey { background-color: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 12px 4px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .ckey.fn { color: var(--accent-bright); background-color: var(--surface-3); }
+    .ckey.ac { color: var(--red); background-color: #2b141c; border-color: #5c2231; }
+    .ckey.eq { background-color: var(--accent-2); border-color: var(--accent-bright); color: var(--text); }
+    .ckey.span-2 { grid-column: span 2; }
+
+    .quiz-q { background-color: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .quiz-q-title { font-size: 14.5px; font-weight: 600; color: var(--text); flex: 1; min-width: 220px; }
+    .quiz-ans { display: none; background-color: rgba(52, 211, 153, 0.14); border: 1px solid var(--green); color: var(--green); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 13.5px; padding: 5px 12px; border-radius: 8px; }
+    .quiz-ans.show { display: inline-block; }
+
+    .game-arena { background-color: rgba(7, 11, 14, 0.9); border: 1px dashed var(--accent); border-radius: 12px; padding: 18px; }
+    .game-hud { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; font-family: ui-monospace, monospace; font-size: 14px; }
+    .game-q { font-size: 26px; font-weight: 800; color: var(--text); text-align: center; padding: 14px 0; font-family: ui-monospace, monospace; }
+    .choice-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    .game-choice { background-color: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: ui-monospace, monospace; }
+
+    footer { text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px 16px 32px; border-top: 1px solid var(--border); background-color: rgba(7, 11, 14, 0.85); }
+
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } .topbar-inner { flex-direction: column; align-items: flex-start; } }
+    @media (max-width: 760px) { .profiles-grid, .solid-sketch-panel.visible, .home-photo-strip, .extra-lesson-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) {
+      .container { padding: 14px 12px 32px; } .card { padding: 14px; }
+      .profile-card { flex-direction: column; align-items: center; text-align: center; } .profile-socials { justify-content: center; }
+      #graphCanvas { height: 295px; } #constCanvas { height: 280px; } .calc-keys { gap: 6px; } .ckey { padding: 10px 2px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge"><img src="logo.png" alt="MG Logo" /></div>
+        <div>
+          <div class="brand-title"><span class="brand-main">Maths<span style="color: #FFFFFF;">Folio</span></span><span class="brand-teacher">Happy New Year</span></div>
+          <div class="brand-sub">රැල්ලට ගසා නොයා වෙරළේ නතර වෙන්න...</div>
+        </div>
+      </div>
+      <nav class="nav-tabs" id="navTabs">
+        <button class="tab-btn active" data-tab="home">Home</button>
+        <button class="tab-btn" data-tab="lesson">Lesson</button>
+        <button class="tab-btn" data-tab="quiz">Quiz</button>
+        <button class="tab-btn" data-tab="calculator">Calculator</button>
+        <button class="tab-btn" data-tab="games">Games</button>
+        <button class="tab-btn" data-tab="info">Info</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME TAB -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="hero">
+        <img class="hero-bg-img" src="0000.png" alt="" />
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <h1>Welcome to <span>Maths<span style="color: #FFFFFF;">Folio</span></span></h1>
+          <p>O/L Mathematics lesson tools by <strong>DuMiduLz</strong> — 2027</p>
+          <button class="btn-primary" onclick="switchTab('lesson')">Open Lessons</button>
+        </div>
+      </div>
+
+      <div class="bird-lane" aria-hidden="true">
+        <svg id="bird1" class="bird-unit" viewBox="0 0 68 44" fill="none">
+          <path d="M18 24 L5 20 L14 28 Z" fill="#0090FF"/>
+          <ellipse cx="32" cy="24" rx="14" ry="8.5" fill="#F0F8FF" stroke="#3DB2FF" stroke-width="1.3"/>
+          <circle cx="44" cy="20" r="6" fill="#F0F8FF" stroke="#3DB2FF" stroke-width="1.3"/>
+          <polygon points="50,19 57,21 50,23.5" fill="#fbbf24"/>
+          <circle cx="46" cy="19" r="1.2" fill="#070B0E"/>
+          <path class="wing-flap" d="M22 21 Q32 6 42 20 Z" fill="#0090FF"/>
+        </svg>
+        <svg id="bird2" class="bird-unit" viewBox="0 0 68 44" fill="none">
+          <path d="M18 24 L5 20 L14 28 Z" fill="#F0F8FF"/>
+          <ellipse cx="32" cy="24" rx="14" ry="8.5" fill="#0090FF" stroke="#3DB2FF" stroke-width="1.3"/>
+          <circle cx="44" cy="20" r="6" fill="#0090FF" stroke="#3DB2FF" stroke-width="1.3"/>
+          <polygon points="50,19 57,21 50,23.5" fill="#fbbf24"/>
+          <circle cx="46" cy="19" r="1.2" fill="#070B0E"/>
+          <path class="wing-flap-2" d="M22 21 Q32 6 42 20 Z" fill="#F0F8FF"/>
+        </svg>
+      </div>
+
+      <div class="profiles-grid">
+        <div class="profile-card">
+          <img class="profile-photo" src="sirdp.png" alt="Oshadha Ekanayake" />
+          <div class="profile-info">
+            <div class="profile-name">Oshadha Ekanayake</div>
+            <div class="profile-role">ගණිතය (6 - 11 ඉ‍ංග්‍රීසි හා සිංහල මාධ්‍ය )</div>
+            <div class="profile-meta"><strong>Phone:</strong>  070 373 1020</div>
+            <div class="profile-meta"><strong>Address:</strong> ------</div>
+            <div class="profile-socials">
+              <a class="social-link" href="https://www.facebook.com/share/1BRMyohjQN/" target="_blank" rel="noopener">Facebook</a>
+              <a class="social-link" href="https://youtube.com/@mathsguraa4636?si=gR5ib26TCcQ7jY1R" target="_blank" rel="noopener">YouTube</a>
+              <a class="social-link" href="" target="_blank" rel="noopener">Instagram</a>
+            </div>
+          </div>
+        </div>
+        <div class="profile-card">
+          <img class="profile-photo" src="mydp.png" alt="Dumidu Lakshan" />
+          <div class="profile-info">
+            <div class="profile-name">Dumidu Lakshan</div>
+            <div class="profile-role">Digital Creator & Designer</div>
+            <div class="profile-meta"><strong>Whatsapp:</strong>  076 188 74 80</div>
+            <div class="profile-meta"><strong>Address:</strong> ------</div>
+            <div class="profile-socials">
+              <a class="social-link" href="https://www.facebook.com/share/1AcgSyK4gr/" target="_blank" rel="noopener">Facebook</a>
+              <a class="social-link" href="https://youtube.com/@dumidulz?si=j-5kDRhsASDsnmq_" target="_blank" rel="noopener">YouTube</a>
+              <a class="social-link" href="https://www.instagram.com/dumidulz?fqnt=MXI5MDR4dndndmUyag==" target="_blank" rel="noopener">Instagram</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-photo-strip">
+        <div class="ratio-16-9"><img src="adv01" alt="Maths Gura Seminar 1" loading="lazy" decoding="async" /></div>
+        <div class="ratio-16-9"><img src="images/banner-2.jpg" alt="Maths Gura Seminar 2" loading="lazy" decoding="async" /></div>
+      </div>
+    </section>
+
+    <!-- LESSON TAB -->
+    <section id="tab-lesson" class="tab-panel">
+      <div class="card" id="lessonListCard">
+        <h2 class="card-title">Lessons</h2>
+        <p class="card-desc">Click a lesson</p>
+        <div class="lesson-list" id="lessonList">
+          <button class="lesson-item" data-lesson="graph"><div class="lesson-name">Graph / ප්‍රස්තාර</div><div class="lesson-tag">Curves, $y = mx + c$ & Editable Table</div></button>
+          <button class="lesson-item" data-lesson="sets"><div class="lesson-name">Sets / කුලක</div><div class="lesson-tag">Operations & Venn Diagrams</div></button>
+          <button class="lesson-item" data-lesson="volumes"><div class="lesson-name">Volumes / ඝන වස්තුවල පරිමාව</div><div class="lesson-tag">Solids & Sketch on Calculate</div></button>
+          <button class="lesson-item" data-lesson="constructions"><div class="lesson-name">Constructions / නිර්මාණ</div><div class="lesson-tag">Angles Constructions</div></button>
+          <button class="lesson-item" data-lesson="area"><div class="lesson-name">Area / වර්ගඵලය</div><div class="lesson-tag">Area Formulas & Sketch</div></button>
+          <button class="lesson-item" data-lesson="perimeter"><div class="lesson-name">Perimeter / පරිමිතිය</div><div class="lesson-tag">Shapes Perimeter & Sketch</div></button>
+          <button class="lesson-item" data-lesson="formulas"><div class="lesson-name">Formulas / සූත්‍ර</div><div class="lesson-tag">O/L Formula Bank</div></button>
+          <button class="lesson-item" data-lesson="paithagaras"><div class="lesson-name">Pythagoras / පයිතගරස් ප්‍රමේයය</div><div class="lesson-tag">Pythagoras Theorem</div></button>
+          <button class="lesson-item" data-lesson="trikoona"><div class="lesson-name">Triangles / ත්‍රිකෝණ</div><div class="lesson-tag">Theorems / Sketches</div></button>
+          <button class="lesson-item" data-lesson="circle-angles"><div class="lesson-name">Angles in a Circle / වෘත්තයක කෝණ</div><div class="lesson-tag">Theorems / Sketches</div></button>
+          <button class="lesson-item" data-lesson="lesson11"><div class="lesson-name">Lesson 11</div><div class="lesson-tag">Notes</div></button>
+          <button class="lesson-item" data-lesson="lesson12"><div class="lesson-name">Lesson 12</div><div class="lesson-tag">Notes</div></button>
+          <button class="lesson-item" data-lesson="lesson13"><div class="lesson-name">Lesson 13</div><div class="lesson-tag">Notes</div></button>
+          <button class="lesson-item" data-lesson="lesson14"><div class="lesson-name">Lesson 14</div><div class="lesson-tag">Notes</div></button>
+        </div>
+      </div>
+
+      <div id="lessonActiveWrap" style="display:none;">
+        <button class="btn-secondary" id="backToLessonsBtn">← Back to Lessons</button>
+
+        <!-- GRAPH -->
+        <div id="lesson-graph" class="lesson-panel">
+          <div class="card">
+            <h2 class="card-title">Graph Drawing ( ප්‍රස්තාර )</h2>
+            <p class="card-desc">Enter a formula (like <code>x^2 - 4</code> or <code>2x + 1</code>), or edit <strong>y</strong> values directly in the table below to redraw.</p>
+            <div class="row">
+              <div style="flex: 2; min-width: 180px;"><label class="label">y =</label><input type="text" id="graphExpr" value="x^2 - 4" autocomplete="off" spellcheck="false" /></div>
+              <div style="width: 84px;"><label class="label">x min</label><input type="number" id="xMin" value="-4" inputmode="decimal" step="any" /></div>
+              <div style="width: 84px;"><label class="label">x max</label><input type="number" id="xMax" value="4" inputmode="decimal" step="any" /></div>
+              <div style="width: 84px;"><label class="label">Step</label><input type="number" id="xStep" value="1" step="0.5" min="0.25" inputmode="decimal" /></div>
+              <button class="btn-primary" id="drawGraphBtn">Draw Graph</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;" id="graphPresets">
+              <button class="pill active" data-expr="x^2 - 4">y = x² - 4</button>
+              <button class="pill" data-expr="x^2 - 2x - 3">y = x² - 2x - 3</button>
+              <button class="pill" data-expr="-x^2 + 4">y = -x² + 4</button>
+              <button class="pill" data-expr="2x + 1">y = 2x + 1</button>
+              <button class="pill" data-expr="x^2 + 2x + 1">y = x² + 2x + 1</button>
+              <button class="pill" data-expr="x^2 + 2">y = x² + 2</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; margin-bottom:10px; font-size:13px;">
+                <span id="graphTitleBadge" style="color:var(--accent-bright); font-family:monospace; font-weight:700;">y = x^2 - 4</span>
+                <span style="color:var(--text-muted);">ප්‍රස්තාරය සහ ලක්ෂ්‍ය පරීක්ෂාව)</span>
+              </div>
+              <div class="canvas-wrap"><canvas id="graphCanvas"></canvas><div class="graph-tooltip" id="graphTooltip"></div></div>
+              <div class="legend">
+                <span><i class="dot" style="background:#0090FF;"></i>Curve</span>
+                <span><i class="dot" style="background:#34d399;"></i>Roots (y = 0)</span>
+                <span><i class="dot" style="background:#fbbf24;"></i>Y-intercept</span>
+                <span><i class="dot" style="background:#3DB2FF;"></i>Table points</span>
+              </div>
+            </div>
+            <div class="card">
+              <h3 class="card-title" style="font-size:16px;">Key Graph Features</h3>
+              <div class="feature-row"><div class="feature-label">මූල / Roots (x-intercepts)</div><div class="feature-value" id="featRoots">-</div></div>
+              <div class="feature-row"><div class="feature-label">Y-අන්තඃඛණ්ඩය / Y-intercept (x = 0)</div><div class="feature-value" id="featYint">-</div></div>
+              <div class="feature-row"><div class="feature-label">හැරවුම් ලක්ෂ්‍ය / Turning Point</div><div class="feature-value" id="featTurn">-</div></div>
+              <div class="feature-row"><div class="feature-label">Straight Line / Form (y = mx + c)</div><div class="feature-value" id="featLineForm">-</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:10px;">
+              <h3 class="card-title" style="font-size:16px; margin:0;">අගය වගු / Value Table (x, y)</h3>
+              <span style="font-size:12px; color:var(--green);">Edit y values to redraw • Green = roots (y = 0)</span>
+            </div>
+            <div class="table-wrap" id="graphTableWrap"></div>
+          </div>
+          <div class="lesson-footer-note">
+            <label class="label" for="noteGraph">Notes</label>
+            <p id="noteGraph" class="lesson-footer-textarea" rows="5">Stay tuned for our upcoming update!</p>
+          </div>
+        </div>
+
+        <!-- SETS -->
+        <div id="lesson-sets" class="lesson-panel">
+          <div class="card">
+            <h2 class="card-title">Venn Diagram Assistant ( වෙන් රූප )</h2>
+            <div class="row">
+              <div style="flex:1; min-width:170px;"><label class="label">Universal Set /සර්වත්‍ර කුලකය (ε)</label><input type="text" id="setU" value="1, 2, 3, 4, 5, 6, 7, 8, 9, 10" /></div>
+              <div style="flex:1; min-width:150px;"><label class="label">Set A / කුලකය A</label><input type="text" id="setA" value="1, 2, 3, 4, 5" /></div>
+              <div style="flex:1; min-width:150px;"><label class="label">Set B / කුලකය B</label><input type="text" id="setB" value="4, 5, 6, 7, 8" /></div>
+              <button class="btn-primary" id="updateSetsBtn">Update Sets</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;" id="setPresets">
+              <button class="pill active" data-u="1,2,3,4,5,6,7,8,9,10" data-a="1,2,3,4,5" data-b="4,5,6,7,8">Overlapping Sets</button>
+              <button class="pill" data-u="1,2,3,4,5,6,7,8,9,10" data-a="1,2,3" data-b="6,7,8">Disjoint Sets</button>
+              <button class="pill" data-u="1,2,3,4,5,6,7,8,9,10" data-a="1,2,3,4,5,6" data-b="2,3,4">Subset (B ⊂ A)</button>
+              <button class="pill" data-u="a,b,c,d,e,f,g,h" data-a="a,b,c,d" data-b="c,d,e,f">Letters (a–h)</button>
+            </div>
+          </div>
+          <div class="op-grid" id="setOpsGrid"></div>
+          <div class="grid-2">
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                <span id="vennBadge" style="color:var(--accent-bright); font-weight:700;">(A ∪ B)'</span>
+                <span id="vennCount" style="color:var(--text-muted); font-family:monospace; font-size:13px;">n((A ∪ B)') = 2</span>
+              </div>
+              <div class="venn-box">
+                <svg id="vennSvg" viewBox="0 0 420 260" width="100%" style="max-width:440px;">
+                  <defs><clipPath id="clipA"><circle cx="165" cy="135" r="78"/></clipPath></defs>
+                  <rect id="regOutside" x="10" y="15" width="400" height="230" rx="14" fill="rgba(15, 22, 28, 0.85)" stroke="rgba(240, 248, 255, 0.16)" stroke-width="2"/>
+                  <circle id="regAOnly" cx="165" cy="135" r="78" fill="#070B0E"/>
+                  <circle id="regBOnly" cx="255" cy="135" r="78" fill="#070B0E"/>
+                  <circle id="regAB" cx="255" cy="135" r="78" clip-path="url(#clipA)" fill="#070B0E"/>
+                  <circle cx="165" cy="135" r="78" fill="none" stroke="#3DB2FF" stroke-width="2.5"/>
+                  <circle cx="255" cy="135" r="78" fill="none" stroke="#0090FF" stroke-width="2.5"/>
+                  <text x="24" y="38" fill="#8FA7B8" font-size="16" font-weight="700">ε</text>
+                  <text x="130" y="48" fill="#F0F8FF" font-size="17" font-weight="700">A</text>
+                  <text x="280" y="48" fill="#F0F8FF" font-size="17" font-weight="700">B</text>
+                  <text id="txtAOnly" x="132" y="138" text-anchor="middle" fill="#F0F8FF" font-size="13" font-weight="600"></text>
+                  <text id="txtAB" x="210" y="138" text-anchor="middle" fill="#F0F8FF" font-size="13" font-weight="600"></text>
+                  <text id="txtBOnly" x="288" y="138" text-anchor="middle" fill="#F0F8FF" font-size="13" font-weight="600"></text>
+                  <text id="txtOutside" x="210" y="232" text-anchor="middle" fill="#8FA7B8" font-size="12"></text>
+                </svg>
+              </div>
+            </div>
+            <div class="card">
+              <div id="setLawTag" style="font-size:11px; font-weight:700; color:var(--accent-bright); letter-spacing:0.6px; text-transform:uppercase; margin-bottom:4px;">DE MORGAN'S LAW</div>
+              <h3 id="setExpTitle" style="font-size:18px; margin-bottom:6px;">(A ∪ B)'</h3>
+              <p id="setExpDesc" style="font-size:13.5px; color:var(--text-muted); margin-bottom:12px;"></p>
+              <div class="set-detail-pre" id="setDetailPre"></div>
+              <div class="set-result-box" id="setResultBox"></div>
+              <div class="tip-box" id="setTipBox"></div>
+            </div>
+          </div>
+          <div class="lesson-footer-note">
+            <label class="label" for="noteSets">Notes</label>
+            <p id="noteSets" class="lesson-footer-textarea" rows="5">- "Stay tuned for our upcoming update!"</p>
+          </div>
+        </div>
+
+        <!-- VOLUMES -->
+        <div id="lesson-volumes" class="lesson-panel">
+          <div class="card">
+            <h2 class="card-title">Volume & Surface Area ( පරිමාව සහ පෘෂ්ඨ වර්ගඵලය )</h2>
+            <div class="row" style="margin-bottom:12px;">
+              <div style="min-width:200px; flex:1;"><label class="label">Select Solid</label><select id="solidSelect"></select></div>
+              <div id="solidInputs" class="row" style="flex:2;"></div>
+              <button class="btn-primary" id="calcSolidBtn">Calculate</button>
+            </div>
+            <div class="solid-sketch-panel" id="solidSketchPanel">
+              <div style="text-align:center;"><svg id="solidSketchSvg" viewBox="0 0 240 170" width="100%" style="max-width:240px;"></svg></div>
+              <div>
+                <div id="solidSketchTitle" style="font-size:16px; font-weight:700; color:var(--accent-bright); margin-bottom:6px;"></div>
+                <div class="set-result-box" id="solidResult" style="margin:0 0 8px;"></div>
+                <div id="solidDimsSummary" style="font-size:13px; color:var(--text-muted); font-family:monospace;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="solid-grid" id="solidCardsGrid"></div>
+          <div class="lesson-footer-note">
+            <label class="label" for="noteVolumes">Notes</label>
+            <p id="noteVolumes" class="lesson-footer-textarea" rows="5">පෘෂ්ඨ වර්ගඵලය (Surface Area) කියන්නේ ඝන වස්තුවක පිටතින් පේන හැම මුහුණතකම (faces) වර්ගඵලවල එකතුවයි, එනම් පෙට්ටියක් පාට කරන්න හරි කඩදාසියකින් ඔතන්න හරි යන මුළු ඉඩ; පැත්තක දිග a වූ ඝනකයක (cube) මුහුණත් 6ක් තියෙන නිසා මුළු පෘෂ්ඨ වර්ගඵලය 6a^2 වෙනවා.</p>
+          </div>
+        </div>
+
+        <!-- CONSTRUCTIONS -->
+        <div id="lesson-constructions" class="lesson-panel">
+          <div class="card">
+            <h2 class="card-title">Angle Construction /කෝණ ඇඳීම (කවකටුව භාවිතයෙන්)</h2>
+            <p class="card-desc">කෝණමානය භාවිතා නොකර, කවකටුවේ චාප (arcs) සහ කෝණ සමච්ඡේදක මගින් <strong>60°, 30°, 90°, 45°, 75°, 120°</strong> අඳින නිවැරදි ක්‍රමය පියවරෙන් පියවර බලන්න.</p>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px;" id="angleButtons">
+              <button class="pill active" data-angle="60">60°</button>
+              <button class="pill" data-angle="30">30°</button>
+              <button class="pill" data-angle="90">90°</button>
+              <button class="pill" data-angle="45">45°</button>
+              <button class="pill" data-angle="75">75°</button>
+              <button class="pill" data-angle="120">120°</button>
+              <button class="btn-primary" id="replayConstBtn">Replay Animation</button>
+              <span class="step-badge" id="constStepBadge">Step 1</span>
+            </div>
+            <div class="const-stage"><canvas id="constCanvas"></canvas></div>
+            <div class="tip-box" id="constTip" style="margin-top:12px;"></div>
+          </div>
+          <div class="lesson-footer-note">
+            <label class="label" for="noteConstructions">Notes</label>
+            <p id="noteConstructions" class="lesson-footer-textarea" rows="5">Stay tuned for our upcoming update!</p>
+          </div>
+        </div>
+
+        <!-- AREA -->
+        <div id="lesson-area" class="lesson-panel">
+          <div class="card"><h2 class="card-title">Area (වර්ගඵලය)</h2><p class="card-desc">තල රූප වර්ගඵල සූත්‍ර සහ රූප</p></div>
+          <div class="shape-grid" id="areaGrid"></div>
+          <div class="lesson-footer-note">
+            <label class="label" for="noteArea">Note</label>
+            <p id="noteArea" class="lesson-footer-textarea" rows="5">වර්ගඵලය (Area) කියන්නේ ඒ තල රූපය ඇතුළත තියෙන ඉඩ ප්‍රමාණයයි, එනම් බිමක් අතුරන ටයිල් ගණන වගේ දෙයක්</p>
+          </div>
+        </div>
+
+        <!-- PERIMETER -->
+        <div id="lesson-perimeter" class="lesson-panel">
+          <div class="card"><h2 class="card-title">Perimeter ( පරිමිතිය )</h2><p class="card-desc">පරිමිතිය සොයන සූත්‍ර සහ රූප.</p></div>
+          <div class="shape-grid" id="perimeterGrid"></div>
+          <div class="lesson-footer-note">
+            <label class="label" for="notePerimeter">Note</label>
+            <p id="notePerimeter" class="lesson-footer-textarea" rows="5">පරිමිතිය (Perimeter) කියන්නේ යම් තල රූපයක වටේ දාරවල දිග එකතුවයි, එනම් වැටක් ගහනවා වගේ මායිම මනින එක; උදාහරණයක් විදිහට දිග l සහ පළල b වූ සෘජුකෝණාස්‍රයක පරිමිතිය 2(l + b)$ වන අතර, පැත්තක දිග a වූ සමචතුරස්‍රයක පරිමිතිය 4a වෙනවා, තවද අරය $r$ වූ වෘත්තයක පරිධිය (circumference) 2\pi r ලෙස ගණනය කරනවා</p>
+          </div>
+        </div>
+
+        <!-- FORMULAS -->
+        <div id="lesson-formulas" class="lesson-panel">
+          <div class="card">
+            <h2 class="card-title">Formula Bank</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;" id="formulaFilters">
+              <button class="pill active" data-cat="All">All</button>
+              <button class="pill" data-cat="Algebra">Algebra</button>
+              <button class="pill" data-cat="Graphs">Graphs</button>
+              <button class="pill" data-cat="Sets">Sets</button>
+              <button class="pill" data-cat="Geometry">Geometry</button>
+              <button class="pill" data-cat="Commercial">Commercial</button>
+            </div>
+          </div>
+          <div class="formula-grid" id="formulaGrid"></div>
+          <div class="lesson-footer-note">
+            <label class="label" for="noteFormulas">Notes</label>
+            <p id="noteFormulas" class="lesson-footer-textarea" rows="5">Stay tuned for our upcoming update!.</p>
+          </div>
+        </div>
+
+        <!-- PAITHAGARAS -->
+        <div id="lesson-paithagaras" class="lesson-panel">
+          <div class="card">
+            <h2 class="card-title">Pythagoras Theorem ( පයිතගරස් ප්‍රමේයය )</h2>
+            <p class="card-desc">Right-angled triangle relation: <strong>a² + b² = c²</strong> (කර්ණයේ වර්ගය = අනෙක් පාද දෙකේ වර්ග වල ඓක්‍යය).</p>
+            <div class="extra-lesson-layout">
+              <div class="extra-sketch-box">
+                <svg viewBox="0 0 210 150" width="100%">
+                  <polygon points="36,120 156,120 156,34" fill="rgba(0,144,255,0.16)" stroke="#0090FF" stroke-width="2.5"/>
+                  <rect x="142" y="106" width="14" height="14" fill="none" stroke="#34d399" stroke-width="1.8"/>
+                  <text x="96" y="138" fill="#F0F8FF" font-size="13" text-anchor="middle">a</text>
+                  <text x="170" y="80" fill="#F0F8FF" font-size="13">b</text>
+                  <text x="82" y="70" fill="#fbbf24" font-size="13" font-weight="700">c (hyp)</text>
+                </svg>
+              </div>
+              <div>
+                <label class="extra-label" for="paithagarasExplain">පැහැදිලි කිරීම (Explanation)</label>
+                <p id="paithagarasExplain" class="extra-textarea">සෘජුකෝණී ත්‍රිකෝණයක, කර්ණය මත ඇඳි සමචතුරස්‍රයේ වර්ගඵලය ඉතිරි පාද දෙක මත ඇඳි සමචතුරස්‍රවල වර්ගඵලවල එකතුවට සමාන වේ<br>In a right-angled triangle, the square on the hypotenuse (c) is equal to the sum of the squares on the other two sides (a and b): c² = a² + b².</p>
+              </div>
+            </div>
+          </div>
+          <div class="lesson-footer-note">
+            <label class="label" for="notePaithagaras">Notes</label>
+            <p id="notePaithagaras" class="lesson-footer-textarea" rows="5">Stay tuned for our upcoming update!</p>
+          </div>
+        </div>
+
+        <!-- TRIKOONA -->
+        <div id="lesson-trikoona" class="lesson-panel">
+          <div class="card">
+            <h2 class="card-title">Interior Angles of a Triangle ( ත්‍රිකෝණයක අභ්‍යන්තර කෝණ )</h2>
+            <p class="card-desc">Angles of any triangle</p>
+            <div class="theorem-grid">
+              <div class="theorem-card">
+                <h3>Theorem</h3>
+                <p class="theorem-text">ත්‍රිකෝණයක පැත්තක් දික් කළ විට සෑදෙන බාහිර කෝණය, ඊට ප්‍රතිවිරුද්ධ අභ්‍යන්තර කෝණ දෙකේ එකතුවට සමාන වේ.<br>The exterior angle formed when a side of a triangle is produced is equal to the sum of the two interior opposite angles.</p>
+                <div class="theorem-svg-box">
+                  <svg viewBox="0 0 220 120" width="100%">
+                    <polygon points="40,96 130,96 96,30" fill="rgba(0,144,255,0.14)" stroke="#0090FF" stroke-width="2.2"/>
+                    <line x1="130" y1="96" x2="200" y2="96" stroke="#fbbf24" stroke-width="2.4"/>
+                    <path d="M150,96 A20,20 0 0,0 140,78" fill="none" stroke="#fbbf24" stroke-width="2"/>
+                    <text x="160" y="84" fill="#fbbf24" font-size="11" font-weight="700">ext</text>
+                    <text x="95" y="54" fill="#34d399" font-size="11">A</text>
+                    <text x="58" y="90" fill="#34d399" font-size="11">B</text>
+                  </svg>
+                </div>
+              </div>
+              <div class="theorem-card">
+                <h3>Theorem</h3>
+                <p class="theorem-text">ත්‍රිකෝණයක අභ්‍යන්තර කෝණවල එකතුව 180^ කි.<br>The sum of the interior angles of a triangle is 180^</p>
+                <div class="theorem-svg-box">
+                  <svg viewBox="0 0 220 120" width="100%">
+                    <polygon points="42,98 178,98 112,26" fill="rgba(0,144,255,0.14)" stroke="#0090FF" stroke-width="2.2"/>
+                    <text x="112" y="50" fill="#3DB2FF" font-size="12" text-anchor="middle">A</text>
+                    <text x="64" y="90" fill="#34d399" font-size="12">B</text>
+                    <text x="152" y="90" fill="#fbbf24" font-size="12">C</text>
+                    <text x="110" y="114" fill="#F0F8FF" font-size="11" text-anchor="middle">A + B + C = 180°</text>
+                  </svg>
+                </div>
+              </div>
+              <div class="theorem-card">
+                <h3>Theorem</h3>
+                <p class="theorem-text">ත්‍රිකෝණයක පාද දෙකක් සමාන නම්, එම සමාන පාදවලට ප්‍රතිවිරුද්ධ කෝණ එකිනෙකට සමාන වේ.<br>If two sides are equal in a triangle, the angles opposite the equal sides are equal.</p>
+                <div class="theorem-svg-box">
+                  <svg viewBox="0 0 220 120" width="100%">
+                    <polygon points="48,98 172,98 110,24" fill="rgba(0,144,255,0.14)" stroke="#3DB2FF" stroke-width="2.4"/>
+                    <line x1="74" y1="58" x2="84" y2="65" stroke="#fbbf24" stroke-width="2"/>
+                    <line x1="146" y1="58" x2="136" y2="65" stroke="#fbbf24" stroke-width="2"/>
+                    <text x="66" y="91" fill="#34d399" font-size="12" font-weight="700">θ</text>
+                    <text x="148" y="91" fill="#34d399" font-size="12" font-weight="700">θ</text>
+                  </svg>
+                </div>
+              </div>
+              <div class="theorem-card">
+                <h3>Theorem</h3>
+                <p class="theorem-text">ත්‍රිකෝණයක සමාන කෝණවලට ප්‍රතිවිරුද්ධ පාද එකිනෙකට සමාන වේ.<br>The sides opposite equal angles of a triangle are equal.</p>
+                <div class="theorem-svg-box">
+                  <svg viewBox="0 0 220 120" width="100%">
+                    <polygon points="48,98 172,98 110,24" fill="rgba(0,144,255,0.14)" stroke="#0090FF" stroke-width="2.2"/>
+                    <text x="66" y="91" fill="#fbbf24" font-size="12" font-weight="700">θ</text>
+                    <text x="148" y="91" fill="#fbbf24" font-size="12" font-weight="700">θ</text>
+                    <line x1="74" y1="58" x2="84" y2="65" stroke="#34d399" stroke-width="2.2"/>
+                    <line x1="146" y1="58" x2="136" y2="65" stroke="#34d399" stroke-width="2.2"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="lesson-footer-note">
+            <label class="label" for="noteTrikoona">Notes</label>
+            <p id="noteTrikoona" class="lesson-footer-textarea" rows="5">Stay tuned for our upcoming update!</p>
+          </div>
+        </div>
+
+        <!-- ANGLES IN A CIRCLE -->
+        <div id="lesson-circle-angles" class="lesson-panel">
+          <div class="card">
+            <h2 class="card-title">Angles in a Circle (වෘත්තයක කෝණ)</h2>
+            <p class="card-desc">Angles in a Circle ( theorems )</p>
+            <div class="theorem-grid">
+              <div class="theorem-card">
+                <h3>Theorem </h3>
+                <p class="theorem-text">Tවෘත්තයක චාපයකින් එහි කේන්ද්‍රයේ ආපාත කරන කෝණය, එම චාපයෙන්ම වෘත්තයේ ඉතිරි කොටස මත ආපාත කරන කෝණය මෙන් දෙගුණයකි.<br>The angle subtended by an arc at the centre of a circle is twice the angle subtended by the same arc on the remaining part of the circle.</p>
+                <div class="theorem-svg-box">
+                  <svg viewBox="0 0 220 130" width="100%">
+                    <circle cx="110" cy="66" r="48" fill="rgba(0,144,255,0.10)" stroke="#0090FF" stroke-width="2.2"/>
+                    <circle cx="110" cy="66" r="3" fill="#fbbf24"/>
+                    <polyline points="72,98 110,66 148,98" fill="none" stroke="#fbbf24" stroke-width="2"/>
+                    <polyline points="72,98 110,18 148,98" fill="none" stroke="#34d399" stroke-width="2"/>
+                    <text x="110" y="84" fill="#fbbf24" font-size="11" text-anchor="middle">2x</text>
+                    <text x="110" y="34" fill="#34d399" font-size="11" text-anchor="middle">x</text>
+                  </svg>
+                </div>
+              </div>
+              <div class="theorem-card">
+                <h3>Theorem </h3>
+                <p class="theorem-text">වෘත්තයක එකම ඛණ්ඩයක පිහිටි කෝණ එකිනෙකට සමාන වේ.<br>The angles in the same segment of a circle are equal.</p>
+                <div class="theorem-svg-box">
+                  <svg viewBox="0 0 220 130" width="100%">
+                    <circle cx="110" cy="66" r="48" fill="rgba(0,144,255,0.10)" stroke="#0090FF" stroke-width="2.2"/>
+                    <polyline points="72,98 84,24 148,98" fill="none" stroke="#34d399" stroke-width="2"/>
+                    <polyline points="72,98 144,28 148,98" fill="none" stroke="#3DB2FF" stroke-width="2"/>
+                    <text x="86" y="42" fill="#34d399" font-size="11">θ</text>
+                    <text x="138" y="44" fill="#3DB2FF" font-size="11">θ</text>
+                  </svg>
+                </div>
+              </div>
+              <div class="theorem-card">
+                <h3>Theorem </h3>
+                <p class="theorem-text">අර්ධ වෘත්තයක පිහිටි කෝණයක් සෘජු කෝණයකි. <br>An angle in a semicircle is a right angle.</p>
+                <div class="theorem-svg-box">
+                  <svg viewBox="0 0 220 130" width="100%">
+                    <circle cx="110" cy="68" r="48" fill="rgba(0,144,255,0.10)" stroke="#0090FF" stroke-width="2.2"/>
+                    <line x1="62" y1="68" x2="158" y2="68" stroke="#fbbf24" stroke-width="2.4"/>
+                    <polyline points="62,68 110,20 158,68" fill="none" stroke="#34d399" stroke-width="2.2"/>
+                    <text x="110" y="42" fill="#34d399" font-size="11" text-anchor="middle">90°</text>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="lesson-footer-note">
+            <label class="label" for="noteCircleAngles">Note</label>
+            <p id="noteCircleAngles" class="lesson-footer-textarea" rows="5">Stay tuned for our upcoming update!</p>
+          </div>
+        </div>
+
+        <!-- LESSON 11 -->
+        <div id="lesson-lesson11" class="lesson-panel">
+          <div class="card">
+            <h2 class="card-title">This lesson is currently unavailable.</h2>
+            <div class="extra-lesson-layout">
+              
+              
+            </div>
+          </div>
+          <div class="lesson-footer-note">
+            <label class="label" for="noteLesson11">Notes</label>
+            <p id="noteLesson11" class="lesson-footer-textarea" rows="5">Stay tuned for our upcoming update!</p>
+          </div>
+        </div>
+
+        <!-- LESSON 12 -->
+        <div id="lesson-lesson12" class="lesson-panel">
+          <div class="card">
+            <h2 class="card-title">This lesson is currently unavailable.</h2>
+            <div class="extra-lesson-layout">
+              
+              
+            </div>
+          </div>
+          <div class="lesson-footer-note">
+            <label class="label" for="noteLesson11">Notes</label>
+            <p id="noteLesson11" class="lesson-footer-textarea" rows="5">Stay tuned for our upcoming update!</p>
+          </div>
+        </div>
+
+        <!-- LESSON 13 -->
+        <div id="lesson-lesson13" class="lesson-panel">
+          <div class="card">
+            <h2 class="card-title">This lesson is currently unavailable.</h2>
+            <div class="extra-lesson-layout">
+              
+              
+            </div>
+          </div>
+          <div class="lesson-footer-note">
+            <label class="label" for="noteLesson11">Notes</label>
+            <p id="noteLesson11" class="lesson-footer-textarea" rows="5">Stay tuned for our upcoming update!</p>
+          </div>
+        </div>
+
+        <!-- LESSON 14 -->
+        <div id="lesson-lesson14" class="lesson-panel">
+          <div class="card">
+            <h2 class="card-title">This lesson is currently unavailable.</h2>
+            <div class="extra-lesson-layout">
+              
+              
+            </div>
+          </div>
+          <div class="lesson-footer-note">
+            <label class="label" for="noteLesson11">Notes</label>
+            <p id="noteLesson11" class="lesson-footer-textarea" rows="5">Stay tuned for our upcoming update!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ TAB -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+          <div>
+            <h2 class="card-title" style="margin:0;">O/L Maths Practice Questions (10)</h2>
+            <p class="card-desc" style="margin:0;">Work out each question mentally first, then click <strong>Answer Check</strong> to reveal all 10 answers.</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-primary" id="answerCheckBtn">Answer Check</button>
+            <button class="btn-secondary" style="margin:0;" id="hideAnswersBtn">Hide</button>
+          </div>
+        </div>
+        <div id="quizContainer"></div>
+      </div>
+    </section>
+
+    <!-- CALCULATOR TAB -->
+    <section id="tab-calculator" class="tab-panel">
+      <div class="card calc-wrap">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 class="card-title" style="margin:0;">Scientific Calculator</h2>
+          <button class="pill active" id="degRadBtn">DEG</button>
+        </div>
+        <div class="calc-screen"><div class="calc-expr" id="calcExpr">0</div><div class="calc-out" id="calcOut">0</div></div>
+        <div class="calc-keys" id="calcKeys">
+          <button class="ckey fn" data-val="sin(">sin</button><button class="ckey fn" data-val="cos(">cos</button><button class="ckey fn" data-val="tan(">tan</button><button class="ckey fn" data-val="log(">log</button><button class="ckey fn" data-val="ln(">ln</button>
+          <button class="ckey fn" data-val="sqrt(">√</button><button class="ckey fn" data-val="^">xʸ</button><button class="ckey fn" data-val="(">(</button><button class="ckey fn" data-val=")">)</button><button class="ckey fn" data-val="π">π</button>
+          <button class="ckey ac" data-action="ac">AC</button><button class="ckey fn" data-action="del">⌫</button><button class="ckey fn" data-val="%">%</button><button class="ckey fn" data-val="e">e</button><button class="ckey fn" data-val="/">÷</button>
+          <button class="ckey" data-val="7">7</button><button class="ckey" data-val="8">8</button><button class="ckey" data-val="9">9</button><button class="ckey fn" data-val="^2">x²</button><button class="ckey fn" data-val="*">×</button>
+          <button class="ckey" data-val="4">4</button><button class="ckey" data-val="5">5</button><button class="ckey" data-val="6">6</button><button class="ckey fn" data-val="abs(">|x|</button><button class="ckey fn" data-val="-">−</button>
+          <button class="ckey" data-val="1">1</button><button class="ckey" data-val="2">2</button><button class="ckey" data-val="3">3</button><button class="ckey fn" data-action="fact">n!</button><button class="ckey fn" data-val="+">+</button>
+          <button class="ckey span-2" data-val="0">0</button><button class="ckey" data-val=".">.</button><button class="ckey fn" data-action="ans">ANS</button><button class="ckey eq" data-action="eq">=</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMES TAB -->
+    <section id="tab-games" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">Game 1: Quick Maths Sprint</h2>
+          <p class="card-desc">Fast mental arithmetic (+, −, ×, ÷) to sharpen speed.</p>
+          <div class="game-arena">
+            <div class="game-hud"><span id="g1Score" style="color:var(--green);">Score: 0</span><span id="g1Streak" style="color:var(--accent-bright);">Streak: 0</span></div>
+            <div class="game-q" id="g1Question">8 + 7 = ?</div>
+            <div class="choice-row" id="g1Choices"></div>
+            <div id="g1Feedback" style="margin-top:12px; font-size:13px; text-align:center; color:var(--text-muted);">Tap the right answer!</div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Game 2: Number Pattern Finder</h2>
+          <p class="card-desc">Find the missing next number in the simple sequence.</p>
+          <div class="game-arena">
+            <div class="game-hud"><span id="g2Score" style="color:var(--green);">Score: 0</span><button class="pill" id="g2NextBtn">Skip</button></div>
+            <div class="game-q" id="g2Question">2, 4, 6, 8, ?</div>
+            <div class="choice-row" id="g2Choices"></div>
+            <div id="g2Feedback" style="margin-top:12px; font-size:13px; text-align:center; color:var(--text-muted);">Spot the rule!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INFO TAB -->
+    <section id="tab-info" class="tab-panel">
+      <div class="profiles-grid">
+        <div class="profile-card">
+          <img class="profile-photo" src="sirdp.png" alt="Oshadha Ekanayake" />
+          <div class="profile-info">
+            <div class="profile-name">Oshadha Ekanayake</div>
+            <div class="profile-role">ගණිතය (6 - 11 ඉ‍ංග්‍රීසි හා සිංහල මාධ්‍ය )</div>
+            <div class="profile-meta"><strong>Phone:</strong> 070 373 1020</div>
+            <div class="profile-meta"><strong>Address:</strong>------</div>
+            <div class="profile-socials">
+              <a class="social-link" href="https://www.facebook.com/share/1BRMyohjQN/" target="_blank" rel="noopener">Facebook</a>
+              <a class="social-link" href="https://youtube.com/@mathsguraa4636?si=atUeUF419bOYf97E" target="_blank" rel="noopener">YouTube</a>
+              <a class="social-link" href="" target="_blank" rel="noopener">Instagram</a>
+            </div>
+          </div>
+        </div>
+        <div class="profile-card">
+          <img class="profile-photo" src="mydp.png" alt="Dumidu Lakshan" />
+          <div class="profile-info">
+            <div class="profile-name">Dumidu Lakshan</div>
+            <div class="profile-role">Digital Creator & Designer</div>
+            <div class="profile-meta"><strong>Whatsapp:</strong> 076 188 74 80</div>
+            <div class="profile-meta"><strong>Address:</strong>------</div>
+            <div class="profile-socials">
+              <a class="social-link" href="https://www.facebook.com/share/1AcgSyK4gr/" target="_blank" rel="noopener">Facebook</a>
+              <a class="social-link" href="https://youtube.com/@dumidulz?si=j-5kDRhsASDsnmq_" target="_blank" rel="noopener">YouTube</a>
+              <a class="social-link" href="https://www.instagram.com/dumidulz?fqnt=MXI5MDR4dndndmUyag==" target="_blank" rel="noopener">Instagram</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">පන්ති වලට සහභාගිවන ආකාරය</h2>
+        <p id="joinClassBox" rows="6">අපගේ O/L ගණිත පන්ති සඳහා සම්බන්ධ වීමට 070 373 1020 අංකයට අමතන්න </p>
+      </div>
+
+      <div class="card"><h2 class="card-title">About MathsFolio</h2><p class="card-desc">optimized for mobile and PC.</p></div>
+    </section>
+  </main>
+
+  <footer><span style="color:#0090FF; font-weight:700;">MathsFolio</span> - Oshadha Ekanayake • Designed by DuMiduLz 2027</footer>
+
+  <script>
+    function sanitizeNumberInput(inp) {
+      if (!inp) return;
+      inp.addEventListener('beforeinput', (e) => {
+        if (!e.data) return;
+        const allowed = inp.hasAttribute('min') && parseFloat(inp.min) >= 0 ? /^[0-9.]+$/ : /^[0-9.\-+]+$/;
+        if (!allowed.test(e.data)) e.preventDefault();
+      });
+      inp.addEventListener('paste', (e) => {
+        const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+        const cleaned = text.replace(inp.hasAttribute('min') && parseFloat(inp.min) >= 0 ? /[^0-9.]/g : /[^0-9.\-+]/g, '');
+        if (cleaned !== text) {
+          e.preventDefault();
+          const start = inp.selectionStart ?? inp.value.length, end = inp.selectionEnd ?? inp.value.length;
+          inp.value = inp.value.slice(0, start) + cleaned + inp.value.slice(end);
+          inp.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+    }
+    ['xMin', 'xMax', 'xStep'].forEach(id => sanitizeNumberInput(document.getElementById(id)));
+
+    function tokenizeMath(raw) {
+      let s = String(raw || '').trim().toLowerCase().replace(/²/g, '^2').replace(/³/g, '^3').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi').replace(/\s+/g, '');
+      s = s.replace(/(\d)([a-z(])/g, '$1*$2').replace(/([x)e])(\d)/g, '$1*$2').replace(/\)\(/g, ')*(');
+      const tokens = []; let i = 0;
+      while (i < s.length) {
+        const ch = s[i];
+        if ((ch >= '0' && ch <= '9') || ch === '.') {
+          let num = '', dots = 0;
+          while (i < s.length && ((s[i] >= '0' && s[i] <= '9') || s[i] === '.')) { if (s[i] === '.') dots++; if (dots > 1) return null; num += s[i++]; }
+          const val = Number(num); if (!Number.isFinite(val)) return null; tokens.push({ type: 'num', value: val }); continue;
+        }
+        if (ch >= 'a' && ch <= 'z') {
+          let id = ''; while (i < s.length && s[i] >= 'a' && s[i] <= 'z') id += s[i++];
+          if (id === 'x') tokens.push({ type: 'var', value: 'x' });
+          else if (id === 'pi') tokens.push({ type: 'const', value: Math.PI });
+          else if (id === 'e') tokens.push({ type: 'const', value: Math.E });
+          else if (['sin', 'cos', 'tan', 'log', 'ln', 'sqrt', 'abs'].includes(id)) tokens.push({ type: 'fn', value: id });
+          else return null;
+          continue;
+        }
+        if ('+-*/^(),%'.includes(ch)) { tokens.push({ type: 'op', value: ch }); i++; continue; }
+        return null;
+      }
+      return tokens;
+    }
+
+    function evaluateMathTokens(tokens, xVal = 0, degMode = true) {
+      if (!Array.isArray(tokens) || tokens.length === 0 || tokens.length > 200) return NaN;
+      let pos = 0; const peek = () => tokens[pos], consume = () => tokens[pos++];
+      function parseExpr() { let v = parseTerm(); while (peek() && (peek().value === '+' || peek().value === '-')) { const op = consume().value, r = parseTerm(); v = op === '+' ? v + r : v - r; } return v; }
+      function parseTerm() { let v = parseUnary(); while (peek() && (peek().value === '*' || peek().value === '/' || peek().value === '%')) { const op = consume().value, r = parseUnary(); v = op === '*' ? v * r : op === '/' ? (r === 0 ? NaN : v / r) : (r === 0 ? NaN : v % r); } return v; }
+      function parseUnary() { if (peek() && (peek().value === '+' || peek().value === '-')) { const op = consume().value, v = parseUnary(); return op === '-' ? -v : v; } return parsePower(); }
+      function parsePower() { let v = parsePrimary(); if (peek() && peek().value === '^') { consume(); v = Math.pow(v, parseUnary()); } return v; }
+      function parsePrimary() {
+        const t = peek(); if (!t) return NaN;
+        if (t.type === 'num' || t.type === 'const') { consume(); return t.value; }
+        if (t.type === 'var') { consume(); return xVal; }
+        if (t.type === 'fn') {
+          const fn = consume().value, arg = parsePrimary(); if (!Number.isFinite(arg)) return NaN;
+          const rad = degMode ? (arg * Math.PI) / 180 : arg;
+          switch (fn) {
+            case 'sin': return Math.sin(rad); case 'cos': return Math.cos(rad);
+            case 'tan': return Math.abs(Math.cos(rad)) < 1e-12 ? NaN : Math.tan(rad);
+            case 'log': return arg <= 0 ? NaN : Math.log10(arg); case 'ln': return arg <= 0 ? NaN : Math.log(arg);
+            case 'sqrt': return arg < 0 ? NaN : Math.sqrt(arg); case 'abs': return Math.abs(arg); default: return NaN;
+          }
+        }
+        if (t.type === 'op' && t.value === '(') { consume(); const v = parseExpr(); if (!peek() || peek().value !== ')') return NaN; consume(); return v; }
+        return NaN;
+      }
+      const result = parseExpr(); return (pos !== tokens.length || !Number.isFinite(result)) ? NaN : result;
+    }
+
+    function compileExpr(raw) { const tokens = tokenizeMath(raw); return tokens ? (x) => evaluateMathTokens(tokens, x, false) : () => NaN; }
+
+    const tabBtns = document.querySelectorAll('.tab-btn'), tabPanels = document.querySelectorAll('.tab-panel');
+    const lessonListCard = document.getElementById('lessonListCard'), lessonActiveWrap = document.getElementById('lessonActiveWrap'), lessonPanels = document.querySelectorAll('.lesson-panel');
+    let isHomeActive = true;
+    function switchTab(id) {
+      isHomeActive = (id === 'home');
+      tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      tabPanels.forEach(p => p.classList.toggle('active', p.id === 'tab-' + id));
+      if (id === 'lesson') { lessonListCard.style.display = 'block'; lessonActiveWrap.style.display = 'none'; }
+      stopConstAnim(); syncBirdLoop();
+    }
+    function openLesson(lessonId) {
+      lessonListCard.style.display = 'none'; lessonActiveWrap.style.display = 'block';
+      lessonPanels.forEach(p => p.classList.toggle('active', p.id === 'lesson-' + lessonId));
+      if (lessonId === 'graph') requestAnimationFrame(() => renderGraph());
+      if (lessonId === 'constructions') startConstAnim(); else stopConstAnim();
+    }
+    document.getElementById('navTabs').addEventListener('click', (e) => { if (e.target.matches('.tab-btn')) switchTab(e.target.dataset.tab); });
+    document.getElementById('lessonList').addEventListener('click', (e) => { const btn = e.target.closest('.lesson-item'); if (btn) openLesson(btn.dataset.lesson); });
+    document.getElementById('backToLessonsBtn').addEventListener('click', () => { stopConstAnim(); lessonActiveWrap.style.display = 'none'; lessonListCard.style.display = 'block'; });
+
+    let syncBirdLoop = () => {};
+    (function initRandomBirds() {
+      const lane = document.querySelector('.bird-lane'), b1 = document.getElementById('bird1'), b2 = document.getElementById('bird2');
+      if (!lane || !b1 || !b2) return;
+      const makeBird = (el, seed) => ({ el, x: seed, y: 12, targetX: seed + 220, targetY: 12, dir: 1, speed: 1.4, phase: seed * 0.03, pause: 0 });
+      const birds = [makeBird(b1, 20), makeBird(b2, 110)];
+      function pickTarget(b, laneW) { const maxX = Math.max(40, laneW - 85), nextX = Math.random() * maxX; b.dir = nextX >= b.x ? 1 : -1; b.targetX = nextX; b.targetY = 4 + Math.random() * 28; b.speed = 1.05 + Math.random() * 1.15; b.pause = Math.random() < 0.25 ? 12 : 0; }
+      let birdRaf = null, lastTick = 0;
+      function tick(now) {
+        birdRaf = null; if (!isHomeActive || document.hidden) return;
+        if (now - lastTick >= 26) {
+          lastTick = now; const laneW = lane.clientWidth || 800;
+          for (let i = 0; i < birds.length; i++) {
+            const b = birds[i]; if (b.pause > 0) { b.pause--; continue; }
+            const dx = b.targetX - b.x, dy = b.targetY - b.y, dist = Math.hypot(dx, dy);
+            if (dist < 8) pickTarget(b, laneW); else { b.x += (dx / dist) * b.speed; b.y += (dy / dist) * (b.speed * 0.45); }
+            b.phase += 0.14; b.el.style.transform = `translate3d(${b.x.toFixed(1)}px, ${(b.y + Math.sin(b.phase) * 4.5).toFixed(1)}px, 0) scaleX(${b.dir})`;
+          }
+        }
+        birdRaf = requestAnimationFrame(tick);
+      }
+      syncBirdLoop = function() { if (isHomeActive && !document.hidden && !birdRaf) birdRaf = requestAnimationFrame(tick); };
+      pickTarget(birds[0], lane.clientWidth || 800); pickTarget(birds[1], lane.clientWidth || 800);
+      document.addEventListener('visibilitychange', syncBirdLoop); syncBirdLoop();
+    })();
+
+    const constCanvas = document.getElementById('constCanvas'), cCtx = constCanvas.getContext('2d');
+    let currentAngle = 60, constRaf = null, constStart = 0;
+    const angleGuides = {
+      60: '60°: O කේන්ද්‍රයෙන් චාපයක් (P) ඇඳ, කවකටුවේ දුර වෙනස් නොකර P සිට චාපය මත 60° ලක්ෂ්‍යය (Q) කපා O-Q යා කරන්න.',
+      30: '30°: 0° (P) සහ 60° (Q) ලක්ෂ්‍ය දෙකේ සිට සමාන දුරකින් චාප දෙකක් කපා (සමච්ඡේදකය), O සිට යා කරන්න.',
+      90: '90°: P සිට 60° (Q) සහ Q සිට 120° (R) කපා, Q හා R සිට ඉහළට චාප දෙකක් කපා O සිට යා කරන්න.',
+      45: '45°: 90° කෝණය නිර්මාණය කර, 0° (P) සහ 90° (S) ලක්ෂ්‍ය වලින් චාප දෙකක් කපා සමච්ඡේදනය කරන්න.',
+      75: '75°: 60° (Q) සහ 90° (S) කෝණ නිර්මාණය කර, Q සහ S වලින් චාප කපා එම කෝණය සමච්ඡේදනය කරන්න.',
+      120: '120°: P සිට 60° (Q) කපා, නැවත Q සිට එම අරයෙන්ම 120° (R) කපා O-R යා කරන්න.'
+    };
+    function drawCompassPencil(ctx, x, y, tiltDeg) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(tiltDeg * Math.PI / 180);
+      ctx.strokeStyle = '#8FA7B8'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-24, -52); ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(13, -44); ctx.lineTo(22, -40); ctx.lineTo(5, 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#3DB2FF'; ctx.beginPath(); ctx.arc(-13, -54, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    function drawArcPart(ctx, cx, cy, r, startRad, endRad, progress, color, dash = [5, 4]) {
+      if (progress <= 0) return null;
+      const curEnd = startRad + (endRad - startRad) * progress;
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 1.9; ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(cx, cy, r, startRad, curEnd, endRad < startRad); ctx.stroke(); ctx.restore();
+      return { x: cx + r * Math.cos(curEnd), y: cy + r * Math.sin(curEnd) };
+    }
+    function drawPoint(ctx, x, y, label, color = '#34d399') { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI * 2); ctx.fill(); if (label) { ctx.fillStyle = '#F0F8FF'; ctx.font = 'bold 12px system-ui'; ctx.fillText(label, x + 7, y - 6); } }
+    function startConstAnim() {
+      stopConstAnim();
+      const rect = constCanvas.parentElement.getBoundingClientRect(), w = Math.max(280, Math.min(680, Math.floor(rect.width - 24))), h = window.innerWidth <= 520 ? 280 : 350, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      constCanvas.width = w * dpr; constCanvas.height = h * dpr; constStart = performance.now(); document.getElementById('constTip').textContent = angleGuides[currentAngle];
+      const ox = Math.max(120, Math.floor(w * 0.28)), oy = h - 72, R = Math.min(105, Math.floor(h * 0.31));
+      const p0 = { x: ox + R, y: oy }, p60 = { x: ox + R * Math.cos(-Math.PI / 3), y: oy + R * Math.sin(-Math.PI / 3) }, p120 = { x: ox + R * Math.cos(-2 * Math.PI / 3), y: oy + R * Math.sin(-2 * Math.PI / 3) }, p90 = { x: ox, y: oy - R };
+      function frame(now) {
+        const t = Math.min(1, (now - constStart) / 5200);
+        cCtx.save(); cCtx.scale(dpr, dpr); cCtx.fillStyle = '#070B0E'; cCtx.fillRect(0, 0, w, h);
+        cCtx.strokeStyle = 'rgba(0, 144, 255, 0.09)'; cCtx.lineWidth = 1;
+        for (let gx = 0; gx < w; gx += 32) { cCtx.beginPath(); cCtx.moveTo(gx, 0); cCtx.lineTo(gx, h); cCtx.stroke(); }
+        for (let gy = 0; gy < h; gy += 32) { cCtx.beginPath(); cCtx.moveTo(0, gy); cCtx.lineTo(w, gy); cCtx.stroke(); }
+        let tipPos = { x: ox, y: oy }, stepTxt = 'Step 1: Base Line';
+        const s1 = Math.min(1, t / 0.16), ax = ox + (w - ox - 38) * s1;
+        cCtx.strokeStyle = '#F0F8FF'; cCtx.lineWidth = 2.4; cCtx.beginPath(); cCtx.moveTo(ox, oy); cCtx.lineTo(ax, oy); cCtx.stroke(); drawPoint(cCtx, ox, oy, 'O', '#0090FF'); tipPos = { x: ax, y: oy };
+        const s2 = Math.max(0, Math.min(1, (t - 0.16) / 0.18)); if (s2 > 0) { stepTxt = 'Step 2: Main Arc from O'; const pt = drawArcPart(cCtx, ox, oy, R, 0.08, -Math.PI * 0.85, s2, '#3DB2FF'); if (pt) tipPos = pt; if (s2 > 0.12) drawPoint(cCtx, p0.x, p0.y, 'P', '#3DB2FF'); }
+        const s3 = Math.max(0, Math.min(1, (t - 0.34) / 0.16)); if (s3 > 0) { stepTxt = 'Step 3: 60° Arc from P'; const pt = drawArcPart(cCtx, p0.x, p0.y, R, -1.75, -2.42, s3, '#34d399'); if (pt) tipPos = pt; if (s3 >= 0.9) drawPoint(cCtx, p60.x, p60.y, 'Q (60°)', '#34d399'); }
+        const s4 = [90, 45, 75, 120].includes(currentAngle) ? Math.max(0, Math.min(1, (t - 0.50) / 0.14)) : 0; if (s4 > 0) { stepTxt = 'Step 4: 120° Arc from Q'; const pt = drawArcPart(cCtx, p60.x, p60.y, R, -2.85, -3.45, s4, '#fbbf24'); if (pt) tipPos = pt; if (s4 >= 0.9) drawPoint(cCtx, p120.x, p120.y, 'R (120°)', '#fbbf24'); }
+        const s5 = Math.max(0, Math.min(1, (t - 0.64) / 0.18)); if (s5 > 0) {
+          if (currentAngle === 30) { stepTxt = 'Step 5: Bisect 0° & 60°'; drawArcPart(cCtx, p0.x, p0.y, R * 0.95, -2.2, -2.9, s5, '#f472b6'); const pt = drawArcPart(cCtx, p60.x, p60.y, R * 0.95, 0.3, -0.5, s5, '#f472b6'); if (pt) tipPos = pt; }
+          else if ([90, 45, 75].includes(currentAngle)) { stepTxt = 'Step 5: 90° Arcs from Q & R'; drawArcPart(cCtx, p60.x, p60.y, R * 0.9, -1.85, -2.55, s5, '#f472b6'); const pt = drawArcPart(cCtx, p120.x, p120.y, R * 0.9, -0.55, -1.25, s5, '#f472b6'); if (pt) tipPos = pt; if (s5 >= 0.9) { cCtx.strokeStyle = 'rgba(244,114,182,0.5)'; cCtx.setLineDash([4, 4]); cCtx.lineWidth = 1.5; cCtx.beginPath(); cCtx.moveTo(ox, oy); cCtx.lineTo(ox, oy - R - 55); cCtx.stroke(); cCtx.setLineDash([]); drawPoint(cCtx, p90.x, p90.y, 'S (90°)', '#f472b6'); } }
+          if (currentAngle === 45 && s5 > 0.5) { const b = (s5 - 0.5) * 2; drawArcPart(cCtx, p0.x, p0.y, R * 0.95, -1.8, -2.55, b, '#3DB2FF'); const pt = drawArcPart(cCtx, p90.x, p90.y, R * 0.95, 0.25, -0.55, b, '#3DB2FF'); if (pt) tipPos = pt; }
+          if (currentAngle === 75 && s5 > 0.5) { const b = (s5 - 0.5) * 2; drawArcPart(cCtx, p60.x, p60.y, R * 0.85, -1.45, -2.25, b, '#3DB2FF'); const pt = drawArcPart(cCtx, p90.x, p90.y, R * 0.85, -0.2, -1.0, b, '#3DB2FF'); if (pt) tipPos = pt; }
+        }
+        const s6 = Math.max(0, Math.min(1, (t - 0.82) / 0.18)); if (s6 > 0) { stepTxt = 'Done: Join O to Intersection'; const rad = -currentAngle * Math.PI / 180, rx = ox + (R + 72) * s6 * Math.cos(rad), ry = oy + (R + 72) * s6 * Math.sin(rad); cCtx.strokeStyle = '#0090FF'; cCtx.lineWidth = 3; cCtx.beginPath(); cCtx.moveTo(ox, oy); cCtx.lineTo(rx, ry); cCtx.stroke(); tipPos = { x: rx, y: ry }; cCtx.strokeStyle = '#fbbf24'; cCtx.lineWidth = 2; cCtx.beginPath(); cCtx.arc(ox, oy, 36, rad * s6, 0); cCtx.stroke(); cCtx.fillStyle = '#F0F8FF'; cCtx.font = 'bold 16px system-ui'; cCtx.fillText(currentAngle + '°', ox + 46 * Math.cos(rad / 2), oy + 46 * Math.sin(rad / 2) + 5); }
+        drawCompassPencil(cCtx, tipPos.x, tipPos.y, -22); document.getElementById('constStepBadge').textContent = stepTxt; cCtx.restore();
+        if (t < 1) constRaf = requestAnimationFrame(frame);
+      }
+      constRaf = requestAnimationFrame(frame);
+    }
+    function stopConstAnim() { if (constRaf) { cancelAnimationFrame(constRaf); constRaf = null; } }
+    document.getElementById('angleButtons').addEventListener('click', (e) => { const btn = e.target.closest('.pill'); if (!btn) return; document.querySelectorAll('#angleButtons .pill').forEach(p => p.classList.remove('active')); btn.classList.add('active'); currentAngle = Number(btn.dataset.angle); startConstAnim(); });
+    document.getElementById('replayConstBtn').addEventListener('click', startConstAnim);
+
+    const olShapes = [
+      { name: 'සමචතුරස්‍රය (Square)', area: 'A = a²', per: 'P = 4a', svg: (hl) => `<rect x="48" y="22" width="84" height="84" fill="${hl==='a'?'rgba(0,144,255,0.28)':'rgba(0,144,255,0.12)'}" stroke="${hl==='p'?'#34d399':'#0090FF'}" stroke-width="3"/><text x="90" y="122" fill="#F0F8FF" font-size="12" text-anchor="middle">a</text>` },
+      { name: 'සෘජුකෝණාස්‍රය (Rectangle)', area: 'A = l × b', per: 'P = 2(l + b)', svg: (hl) => `<rect x="30" y="30" width="120" height="70" fill="${hl==='a'?'rgba(0,144,255,0.28)':'rgba(0,144,255,0.12)'}" stroke="${hl==='p'?'#34d399':'#0090FF'}" stroke-width="3"/><text x="90" y="118" fill="#F0F8FF" font-size="12" text-anchor="middle">l</text><text x="158" y="70" fill="#F0F8FF" font-size="12">b</text>` },
+      { name: 'ත්‍රිකෝණය (Triangle)', area: 'A = ½ × b × h', per: 'P = a + b + c', svg: (hl) => `<polygon points="90,22 32,104 148,104" fill="${hl==='a'?'rgba(0,144,255,0.28)':'rgba(0,144,255,0.12)'}" stroke="${hl==='p'?'#34d399':'#0090FF'}" stroke-width="3"/><line x1="90" y1="22" x2="90" y2="104" stroke="#fbbf24" stroke-dasharray="4 3"/><text x="98" y="70" fill="#fbbf24" font-size="11">h</text><text x="90" y="122" fill="#F0F8FF" font-size="12" text-anchor="middle">b</text>` },
+      { name: 'සමාන්තරාස්‍රය (Parallelogram)', area: 'A = b × h', per: 'P = 2(a + b)', svg: (hl) => `<polygon points="52,32 152,32 128,102 28,102" fill="${hl==='a'?'rgba(0,144,255,0.28)':'rgba(0,144,255,0.12)'}" stroke="${hl==='p'?'#34d399':'#0090FF'}" stroke-width="3"/><line x1="52" y1="32" x2="52" y2="102" stroke="#fbbf24" stroke-dasharray="4 3"/><text x="80" y="120" fill="#F0F8FF" font-size="12" text-anchor="middle">b</text>` },
+      { name: 'ත්‍රපීසියම (Trapezium)', area: 'A = ½(a + b) × h', per: 'P = a + b + c + d', svg: (hl) => `<polygon points="56,32 124,32 152,102 28,102" fill="${hl==='a'?'rgba(0,144,255,0.28)':'rgba(0,144,255,0.12)'}" stroke="${hl==='p'?'#34d399':'#0090FF'}" stroke-width="3"/><text x="90" y="24" fill="#F0F8FF" font-size="12" text-anchor="middle">a</text><text x="90" y="120" fill="#F0F8FF" font-size="12" text-anchor="middle">b</text>` },
+      { name: 'වෘත්තය (Circle)', area: 'A = πr²', per: 'C = 2πr', svg: (hl) => `<circle cx="90" cy="66" r="42" fill="${hl==='a'?'rgba(0,144,255,0.28)':'rgba(0,144,255,0.12)'}" stroke="${hl==='p'?'#34d399':'#0090FF'}" stroke-width="3"/><line x1="90" y1="66" x2="132" y2="66" stroke="#fbbf24" stroke-width="2"/><text x="108" y="60" fill="#fbbf24" font-size="12">r</text>` }
+    ];
+    document.getElementById('areaGrid').innerHTML = olShapes.map(s => `<div class="shape-card"><h3>${s.name}</h3><div class="shape-svg-box"><svg viewBox="0 0 180 132" width="100%" style="max-width:190px;">${s.svg('a')}</svg></div><div class="f-expr" style="margin:0;">${s.area}</div></div>`).join('');
+    document.getElementById('perimeterGrid').innerHTML = olShapes.map(s => `<div class="shape-card"><h3>${s.name}</h3><div class="shape-svg-box"><svg viewBox="0 0 180 132" width="100%" style="max-width:190px;">${s.svg('p')}</svg></div><div class="f-expr" style="margin:0;">${s.per}</div></div>`).join('');
+
+    const canvas = document.getElementById('graphCanvas'), ctx = canvas.getContext('2d'), tooltip = document.getElementById('graphTooltip');
+    const graphCache = document.createElement('canvas'), cacheCtx = graphCache.getContext('2d');
+    let gState = { fn: null, xMin: -4, xMax: 4, yMin: -6, yMax: 14, pad: 42, w: 600, h: 370, dpr: 1, rowsX: [], rowsY: [], customMode: false }, rafPending = false, lastMouse = null;
+    const mapX = x => gState.pad + ((x - gState.xMin) / (gState.xMax - gState.xMin)) * (gState.w - gState.pad * 2);
+    const mapY = y => gState.h - gState.pad - ((y - gState.yMin) / (gState.yMax - gState.yMin)) * (gState.h - gState.pad * 2);
+    function analyzeLineForm(pts) { if (pts.length < 2) return 'Custom Points'; const p0 = pts[0], p1 = pts[pts.length - 1], dx = p1.x - p0.x; if (Math.abs(dx) < 1e-9) return 'Vertical / Custom'; const m = (p1.y - p0.y) / dx, c = p0.y - m * p0.x; if (pts.every(p => Math.abs(p.y - (m * p.x + c)) < 0.05)) { const mr = Math.round(m*100)/100, cr = Math.round(c*100)/100; return `y = ${mr}x${cr===0?'':cr>0?` + ${cr}`:` − ${Math.abs(cr)}`} (m=${mr}, c=${cr})`; } return 'Non-linear Curve'; }
+    function drawSmoothCurve(targetCtx, pts) { if (pts.length < 2) return; targetCtx.beginPath(); targetCtx.moveTo(mapX(pts[0].x), mapY(pts[0].y)); for (let i=1;i<pts.length-1;i++) targetCtx.quadraticCurveTo(mapX(pts[i].x), mapY(pts[i].y), (mapX(pts[i].x)+mapX(pts[i+1].x))*0.5, (mapY(pts[i].y)+mapY(pts[i+1].y))*0.5); const l = pts[pts.length-1]; targetCtx.lineTo(mapX(l.x), mapY(l.y)); targetCtx.stroke(); }
+    function renderGraph(customRows = null) {
+      const exprRaw = document.getElementById('graphExpr').value || 'x^2 - 4';
+      let xMin = parseFloat(document.getElementById('xMin').value), xMax = parseFloat(document.getElementById('xMax').value), step = parseFloat(document.getElementById('xStep').value);
+      if (!Number.isFinite(xMin) || !Number.isFinite(xMax) || xMax <= xMin) { xMin = -4; xMax = 4; }
+      if (!Number.isFinite(step) || step <= 0) step = 1; step = Math.max(0.25, Math.min(step, (xMax - xMin) / 2 || 1));
+      const isCustom = Array.isArray(customRows), fn = isCustom ? null : compileExpr(exprRaw);
+      document.getElementById('graphTitleBadge').textContent = isCustom ? 'Custom Table Plot' : 'y = ' + exprRaw;
+      const rect = canvas.parentElement.getBoundingClientRect(), w = Math.max(280, Math.floor(rect.width || 600)), h = window.innerWidth <= 520 ? 295 : 370, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = graphCache.width = Math.floor(w*dpr); canvas.height = graphCache.height = Math.floor(h*dpr);
+      let rowsX=[], rowsY=[], pts=[], yMin=Infinity, yMax=-Infinity;
+      if (isCustom) { rowsX=customRows.map(r=>r.x); rowsY=customRows.map(r=>r.y); pts=customRows.filter(r=>Number.isFinite(r.y)); pts.forEach(p=>{if(p.y<yMin)yMin=p.y;if(p.y>yMax)yMax=p.y;}); }
+      else { for(let i=0;i<=260;i++){const x=xMin+(i/260)*(xMax-xMin),y=fn(x);if(Number.isFinite(y)&&Math.abs(y)<1e6){pts.push({x,y});if(y<yMin)yMin=y;if(y>yMax)yMax=y;}} for(let x=xMin;x<=xMax+1e-6;x+=step){const rx=Math.round(x*100)/100,ry=Math.round(fn(rx)*100)/100;rowsX.push(rx);rowsY.push(Number.isFinite(ry)?ry:NaN);} }
+      if(!Number.isFinite(yMin)||!Number.isFinite(yMax)){yMin=-5;yMax=5;} if(yMin===yMax){yMin-=5;yMax+=5;}
+      const yPad=(yMax-yMin)*0.14; yMin=Math.min(yMin-yPad,-1); yMax=Math.max(yMax+yPad,1);
+      gState={fn,xMin,xMax,yMin,yMax,pad:42,w,h,dpr,rowsX,rowsY,customMode:isCustom};
+      cacheCtx.save(); cacheCtx.scale(dpr,dpr); cacheCtx.fillStyle='#070B0E'; cacheCtx.fillRect(0,0,w,h);
+      cacheCtx.strokeStyle='rgba(0, 144, 255, 0.10)'; cacheCtx.lineWidth=1; cacheCtx.font='11px ui-monospace,monospace'; cacheCtx.fillStyle='#8FA7B8';
+      const xStepGrid = Math.max(1, Math.ceil((xMax-xMin)/10)); for(let gx=Math.ceil(xMin);gx<=Math.floor(xMax);gx+=xStepGrid){const px=mapX(gx);cacheCtx.beginPath();cacheCtx.moveTo(px,gState.pad);cacheCtx.lineTo(px,h-gState.pad);cacheCtx.stroke();cacheCtx.fillText(gx,px-4,h-gState.pad+16);}
+      const yStepGrid = Math.max(1, Math.ceil((yMax-yMin)/8)); for(let gy=Math.ceil(yMin/yStepGrid)*yStepGrid;gy<=yMax;gy+=yStepGrid){const py=mapY(gy);cacheCtx.beginPath();cacheCtx.moveTo(gState.pad,py);cacheCtx.lineTo(w-gState.pad,py);cacheCtx.stroke();cacheCtx.fillText(gy.toFixed(0),6,py+4);}
+      cacheCtx.strokeStyle='rgba(240, 248, 255, 0.35)'; cacheCtx.lineWidth=1.6;
+      if(yMin<=0&&yMax>=0){const y0=mapY(0);cacheCtx.beginPath();cacheCtx.moveTo(gState.pad,y0);cacheCtx.lineTo(w-gState.pad,y0);cacheCtx.stroke();}
+      if(xMin<=0&&xMax>=0){const x0=mapX(0);cacheCtx.beginPath();cacheCtx.moveTo(x0,gState.pad);cacheCtx.lineTo(x0,h-gState.pad);cacheCtx.stroke();}
+      cacheCtx.strokeStyle='#0090FF'; cacheCtx.lineWidth=2.8; cacheCtx.lineJoin='round'; cacheCtx.lineCap='round'; drawSmoothCurve(cacheCtx,pts);
+      const roots=[]; for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(a.y*b.y<=0&&Math.abs(b.y-a.y)<1e4){const rx=a.x-a.y*((b.x-a.x)/(b.y-a.y||1));if(!roots.some(r=>Math.abs(r-rx)<0.08))roots.push(rx);}}
+      let minP=pts[0]||{x:0,y:0},maxP=pts[0]||{x:0,y:0}; pts.forEach(p=>{if(p.y<minP.y)minP=p;if(p.y>maxP.y)maxP=p;});
+      rowsX.forEach((rx,i)=>{const ry=rowsY[i];if(Number.isFinite(ry)){cacheCtx.fillStyle=ry===0?'#34d399':rx===0?'#fbbf24':'#3DB2FF';cacheCtx.beginPath();cacheCtx.arc(mapX(rx),mapY(ry),ry===0||rx===0?5.5:4,0,Math.PI*2);cacheCtx.fill();}});
+      roots.forEach(r=>{cacheCtx.fillStyle='#34d399';cacheCtx.beginPath();cacheCtx.arc(mapX(r),mapY(0),5.5,0,Math.PI*2);cacheCtx.fill();});
+      cacheCtx.restore(); ctx.drawImage(graphCache,0,0);
+      document.getElementById('featRoots').textContent=roots.length?roots.map(r=>'x = '+(Math.round(r*100)/100)).join(', '):'None in range';
+      const yIdx=rowsX.indexOf(0),yInt=isCustom?(yIdx>=0?rowsY[yIdx]:NaN):fn(0);
+      document.getElementById('featYint').textContent=Number.isFinite(yInt)?`(0, ${Math.round(yInt*100)/100})`:'N/A';
+      document.getElementById('featTurn').textContent=(minP.x>xMin&&minP.x<xMax)?`Min (${minP.x.toFixed(1)}, ${minP.y.toFixed(1)})`:(maxP.x>xMin&&maxP.x<xMax)?`Max (${maxP.x.toFixed(1)}, ${maxP.y.toFixed(1)})`:'At edge';
+      document.getElementById('featLineForm').textContent=analyzeLineForm(pts);
+      document.getElementById('graphTableWrap').innerHTML='<table><tr><th>x</th>'+rowsX.map(x=>`<th>${x}</th>`).join('')+'</tr><tr><th>y</th>'+rowsY.map((y,i)=>`<td class="${y===0?'root-cell':rowsX[i]===0?'yint-cell':''}"><input type="number" step="any" inputmode="decimal" class="tbl-y-input" data-idx="${i}" value="${Number.isFinite(y)?y:''}" /></td>`).join('')+'</tr></table>';
+      document.querySelectorAll('#graphTableWrap .tbl-y-input').forEach(sanitizeNumberInput);
+    }
+    document.getElementById('graphTableWrap').addEventListener('change',(e)=>{if(e.target.matches('.tbl-y-input'))renderGraph([...document.querySelectorAll('#graphTableWrap .tbl-y-input')].map((inp,i)=>({x:gState.rowsX[i],y:parseFloat(inp.value)})));});
+    canvas.addEventListener('mousemove',(e)=>{lastMouse=e;if(rafPending)return;rafPending=true;requestAnimationFrame(()=>{rafPending=false;if(gState.customMode||!gState.fn||!lastMouse)return;const rect=canvas.getBoundingClientRect(),mx=lastMouse.clientX-rect.left,x=gState.xMin+((mx-gState.pad)/(gState.w-gState.pad*2))*(gState.xMax-gState.xMin);if(x<gState.xMin||x>gState.xMax){tooltip.style.display='none';ctx.drawImage(graphCache,0,0);return;}const y=gState.fn(x);ctx.drawImage(graphCache,0,0);if(!Number.isFinite(y))return;ctx.save();ctx.scale(gState.dpr,gState.dpr);ctx.fillStyle='#F0F8FF';ctx.beginPath();ctx.arc(mapX(x),mapY(y),4.5,0,Math.PI*2);ctx.fill();ctx.restore();tooltip.style.display='block';tooltip.textContent=`(${x.toFixed(2)}, ${y.toFixed(2)})`;tooltip.style.transform=`translate3d(${Math.min(gState.w-110,mapX(x)+10)}px, ${Math.max(10,mapY(y)-28)}px, 0)`;});});
+    canvas.addEventListener('mouseleave',()=>{tooltip.style.display='none';ctx.drawImage(graphCache,0,0);});
+    document.getElementById('drawGraphBtn').addEventListener('click',()=>renderGraph());
+    document.getElementById('graphPresets').addEventListener('click',(e)=>{if(!e.target.matches('.pill'))return;document.querySelectorAll('#graphPresets .pill').forEach(p=>p.classList.remove('active'));e.target.classList.add('active');document.getElementById('graphExpr').value=e.target.dataset.expr;renderGraph();});
+
+    const setOps=[{id:'AuB',label:'A ∪ B',title:'A ∪ B — Union',law:'SET UNION',desc:'All elements in A, in B, or in both.',tip:'n(A ∪ B) = n(A) + n(B) − n(A ∩ B)',regs:[1,1,1,0]},{id:'AnB',label:'A ∩ B',title:'A ∩ B — Intersection',law:'INTERSECTION',desc:'Common elements.',tip:'Middle overlap.',regs:[0,1,0,0]},{id:'A',label:'A',title:'Set A',law:'BASIC SET',desc:'Elements in A.',tip:'A-only + overlap.',regs:[1,1,0,0]},{id:'B',label:'B',title:'Set B',law:'BASIC SET',desc:'Elements in B.',tip:'B-only + overlap.',regs:[0,1,1,0]},{id:'Ap',label:"A'",title:"A' — Complement of A",law:'COMPLEMENT',desc:'Not in A.',tip:"n(ε) − n(A)",regs:[0,0,1,1]},{id:'Bp',label:"B'",title:"B' — Complement of B",law:'COMPLEMENT',desc:'Not in B.',tip:"n(ε) − n(B)",regs:[1,0,0,1]},{id:'AuBp',label:"A ∪ B'",title:"A ∪ B'",law:'COMBINED',desc:'In A or not in B.',tip:'Everything except B-only.',regs:[1,1,0,1]},{id:'ApuB',label:"A' ∪ B",title:"A' ∪ B",law:'COMBINED',desc:'Not in A or in B.',tip:'Everything except A-only.',regs:[0,1,1,1]},{id:'AnBp',label:"A ∩ B'",title:"A ∩ B'",law:'DIFFERENCE',desc:'A only.',tip:'Same as A − B.',regs:[1,0,0,0]},{id:'ApnB',label:"A' ∩ B",title:"A' ∩ B",law:'DIFFERENCE',desc:'B only.',tip:'Same as B − A.',regs:[0,0,1,0]},{id:'AuB_p',label:"(A ∪ B)'",title:"(A ∪ B)'",law:"DE MORGAN'S LAW",desc:'Neither A nor B.',tip:"(A ∪ B)' = A' ∩ B'",regs:[0,0,0,1]},{id:'AnB_p',label:"(A ∩ B)'",title:"(A ∩ B)'",law:"DE MORGAN'S LAW",desc:'Outside intersection.',tip:"(A ∩ B)' = A' ∪ B'",regs:[1,0,1,1]},{id:'ApnBp',label:"A' ∩ B'",title:"A' ∩ B'",law:"DE MORGAN'S LAW",desc:'Outside both.',tip:"Equal to (A ∪ B)'.",regs:[0,0,0,1]},{id:'ApuBp',label:"A' ∪ B'",title:"A' ∪ B'",law:"DE MORGAN'S LAW",desc:'Not both.',tip:"Equal to (A ∩ B)'.",regs:[1,0,1,1]}];
+    let currentSetOp='AuB_p'; const setOpsGrid=document.getElementById('setOpsGrid');
+    setOpsGrid.innerHTML=setOps.map(op=>`<button class="op-btn ${op.id===currentSetOp?'active':''}" data-op="${op.id}">${op.label}</button>`).join('');
+    const parseSet=str=>[...new Set(str.split(',').map(s=>s.trim()).filter(Boolean))];
+    function updateSets(){const U=parseSet(document.getElementById('setU').value),A=parseSet(document.getElementById('setA').value),B=parseSet(document.getElementById('setB').value);const aOnly=A.filter(x=>!B.includes(x)),bOnly=B.filter(x=>!A.includes(x)),both=A.filter(x=>B.includes(x)),outside=U.filter(x=>!A.includes(x)&&!B.includes(x));const op=setOps.find(o=>o.id===currentSetOp),[rA,rAB,rB,rOut]=op.regs,shade='rgba(0,144,255,0.34)',off='#070B0E';document.getElementById('regAOnly').setAttribute('fill',rA?shade:off);document.getElementById('regAB').setAttribute('fill',rAB?shade:off);document.getElementById('regBOnly').setAttribute('fill',rB?shade:off);document.getElementById('regOutside').setAttribute('fill',rOut?'rgba(61,178,255,0.20)':'rgba(15,22,28,0.85)');document.getElementById('txtAOnly').textContent=aOnly.join(', ');document.getElementById('txtAB').textContent=both.join(', ');document.getElementById('txtBOnly').textContent=bOnly.join(', ');document.getElementById('txtOutside').textContent=outside.length?'Outside: '+outside.join(', '):'';const res=[...(rA?aOnly:[]),...(rAB?both:[]),...(rB?bOnly:[]),...(rOut?outside:[])];document.getElementById('vennBadge').textContent=op.label;document.getElementById('vennCount').textContent=`n(${op.label}) = ${res.length}`;document.getElementById('setLawTag').textContent=op.law;document.getElementById('setExpTitle').textContent=op.title;document.getElementById('setExpDesc').textContent=op.desc;document.getElementById('setDetailPre').textContent=`ε = { ${U.join(', ')} }\nA = { ${A.join(', ')} }\nB = { ${B.join(', ')} }`;document.getElementById('setResultBox').textContent=`${op.label} = { ${res.length?res.join(', '):'∅'} }`;document.getElementById('setTipBox').textContent='Tip: '+op.tip;}
+    setOpsGrid.addEventListener('click',(e)=>{if(e.target.matches('.op-btn')){currentSetOp=e.target.dataset.op;document.querySelectorAll('.op-btn').forEach(b=>b.classList.toggle('active',b.dataset.op===currentSetOp));updateSets();}});
+    document.getElementById('updateSetsBtn').addEventListener('click',updateSets);
+    document.getElementById('setPresets').addEventListener('click',(e)=>{if(!e.target.matches('.pill'))return;document.querySelectorAll('#setPresets .pill').forEach(p=>p.classList.remove('active'));e.target.classList.add('active');document.getElementById('setU').value=e.target.dataset.u;document.getElementById('setA').value=e.target.dataset.a;document.getElementById('setB').value=e.target.dataset.b;updateSets();});
+
+    const solids=[{id:'cube',name:'ඝනකය (Cube)',vForm:'V = a³',aForm:'A = 6a²',fields:[{k:'a',l:'පැත්ත (a)'}],calc:d=>({v:d.a**3,a:6*d.a**2})},{id:'cuboid',name:'ඝනකාභය (Cuboid)',vForm:'V = l × b × h',aForm:'A = 2(lb + lh + bh)',fields:[{k:'l',l:'දිග (l)'},{k:'b',l:'පළල (b)'},{k:'h',l:'උස (h)'}],calc:d=>({v:d.l*d.b*d.h,a:2*(d.l*d.b+d.l*d.h+d.b*d.h)})},{id:'cylinder',name:'සිලින්ඩරය (Cylinder)',vForm:'V = πr²h',aForm:'A = 2πr² + 2πrh',fields:[{k:'r',l:'අරය (r)'},{k:'h',l:'උස (h)'}],calc:d=>({v:Math.PI*d.r**2*d.h,a:2*Math.PI*d.r*(d.r+d.h)})},{id:'cone',name:'කේතුව (Cone)',vForm:'V = ⅓πr²h',aForm:'A = πr² + πrl',fields:[{k:'r',l:'අරය (r)'},{k:'h',l:'උස (h)'}],calc:d=>{const l=Math.hypot(d.r,d.h);return{v:(Math.PI*d.r**2*d.h)/3,a:Math.PI*d.r*(d.r+l)};}},{id:'sphere',name:'ගෝලය (Sphere)',vForm:'V = ⁴⁄₃πr³',aForm:'A = 4πr²',fields:[{k:'r',l:'අරය (r)'}],calc:d=>({v:(4/3)*Math.PI*d.r**3,a:4*Math.PI*d.r**2})},{id:'hemisphere',name:'අර්ධ ගෝලය (Hemisphere)',vForm:'V = ⅔πr³',aForm:'A = 3πr²',fields:[{k:'r',l:'අරය (r)'}],calc:d=>({v:(2/3)*Math.PI*d.r**3,a:3*Math.PI*d.r**2})},{id:'prism',name:'ප්‍රිස්මය (Prism)',vForm:'V = ½bh × l',aForm:'A = bh + (b+c+d)l',fields:[{k:'b',l:'ආධාරකය (b)'},{k:'h',l:'උස (h)'},{k:'l',l:'දිග (l)'}],calc:d=>{const s=Math.hypot(d.b/2,d.h);return{v:0.5*d.b*d.h*d.l,a:d.b*d.h+(d.b+2*s)*d.l};}},{id:'pyramid',name:'පිරමිඩය (Pyramid)',vForm:'V = ⅓a²h',aForm:'A = a² + 2al',fields:[{k:'a',l:'පැත්ත (a)'},{k:'h',l:'උස (h)'}],calc:d=>{const l=Math.hypot(d.a/2,d.h);return{v:(d.a**2*d.h)/3,a:d.a**2+2*d.a*l};}}];
+    const solidSelect=document.getElementById('solidSelect'),solidInputs=document.getElementById('solidInputs'),solidSketchPanel=document.getElementById('solidSketchPanel'),solidSketchSvg=document.getElementById('solidSketchSvg');
+    solidSelect.innerHTML=solids.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+    document.getElementById('solidCardsGrid').innerHTML=solids.map(s=>`<div class="solid-card"><h3>${s.name}</h3><div class="formula-line"><span>Volume / පරිමාව</span>${s.vForm}</div><div class="formula-line"><span>Surface Area / පෘෂ්ඨ වර්ගඵලය</span>${s.aForm}</div></div>`).join('');
+    function renderSolidInputs(){const s=solids.find(x=>x.id===solidSelect.value);solidInputs.innerHTML=s.fields.map(f=>`<div style="width:120px;"><label class="label">${f.l}</label><input type="number" min="0" inputmode="decimal" class="s-in" data-k="${f.k}" value="7" step="any"/></div>`).join('');solidInputs.querySelectorAll('.s-in').forEach(sanitizeNumberInput);solidSketchPanel.classList.remove('visible');}
+    function buildSolidSketch(id,d){const stroke='#0090FF',fill='rgba(0,144,255,0.16)',lbl='#F0F8FF';switch(id){case'cube':return`<polygon points="55,55 135,55 135,135 55,135" fill="${fill}" stroke="${stroke}" stroke-width="2"/><polygon points="85,28 165,28 135,55 55,55" fill="rgba(0,94,171,0.28)" stroke="#3DB2FF" stroke-width="2"/><text x="95" y="154" fill="${lbl}" font-size="12" text-anchor="middle">a = ${d.a}</text>`;case'cuboid':return`<polygon points="40,65 140,65 140,132 40,132" fill="${fill}" stroke="${stroke}" stroke-width="2"/><polygon points="72,38 172,38 140,65 40,65" fill="rgba(0,94,171,0.28)" stroke="#3DB2FF" stroke-width="2"/><text x="90" y="150" fill="${lbl}" font-size="12" text-anchor="middle">l=${d.l}, b=${d.b}, h=${d.h}</text>`;case'cylinder':return`<ellipse cx="120" cy="42" rx="52" ry="16" fill="rgba(0,94,171,0.32)" stroke="#3DB2FF" stroke-width="2"/><path d="M68,42 L68,128 A52,16 0 0,0 172,128 L172,42" fill="${fill}" stroke="${stroke}" stroke-width="2"/><text x="120" y="160" fill="${lbl}" font-size="12" text-anchor="middle">r=${d.r}, h=${d.h}</text>`;case'cone':return`<ellipse cx="120" cy="130" rx="56" ry="16" fill="${fill}" stroke="${stroke}" stroke-width="2"/><line x1="64" y1="130" x2="120" y2="28" stroke="#3DB2FF" stroke-width="2"/><line x1="176" y1="130" x2="120" y2="28" stroke="#3DB2FF" stroke-width="2"/><text x="120" y="160" fill="${lbl}" font-size="12" text-anchor="middle">r=${d.r}, h=${d.h}</text>`;case'sphere':return`<circle cx="120" cy="86" r="54" fill="${fill}" stroke="${stroke}" stroke-width="2"/><text x="120" y="158" fill="${lbl}" font-size="12" text-anchor="middle">r=${d.r}</text>`;case'hemisphere':return`<path d="M64,96 A56,56 0 0,0 176,96 Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/><ellipse cx="120" cy="96" rx="56" ry="15" fill="rgba(0,94,171,0.28)" stroke="#3DB2FF" stroke-width="2"/><text x="120" y="158" fill="${lbl}" font-size="12" text-anchor="middle">r=${d.r}</text>`;case'prism':return`<polygon points="42,128 86,52 130,128" fill="${fill}" stroke="${stroke}" stroke-width="2"/><polygon points="86,52 152,32 196,108 130,128" fill="rgba(0,94,171,0.22)" stroke="#3DB2FF" stroke-width="2"/><text x="115" y="154" fill="${lbl}" font-size="12" text-anchor="middle">b=${d.b}, h=${d.h}, l=${d.l}</text>`;case'pyramid':return`<polygon points="52,122 128,142 192,114 116,96" fill="${fill}" stroke="${stroke}" stroke-width="2"/><polygon points="122,26 52,122 128,142" fill="rgba(0,144,255,0.24)" stroke="#3DB2FF" stroke-width="2"/><text x="120" y="162" fill="${lbl}" font-size="12" text-anchor="middle">a=${d.a}, h=${d.h}</text>`;}}
+    solidSelect.addEventListener('change',renderSolidInputs);
+    document.getElementById('calcSolidBtn').addEventListener('click',()=>{const s=solids.find(x=>x.id===solidSelect.value),data={};solidInputs.querySelectorAll('.s-in').forEach(inp=>{const v=parseFloat(inp.value);data[inp.dataset.k]=Number.isFinite(v)&&v>=0?v:0;});const res=s.calc(data);document.getElementById('solidSketchTitle').textContent=s.name+' — Sketch';document.getElementById('solidResult').textContent=`Volume = ${res.v.toFixed(2)} units³  |  Total Surface Area = ${res.a.toFixed(2)} units²`;document.getElementById('solidDimsSummary').textContent=`${s.vForm}  |  ${s.aForm}`;solidSketchSvg.innerHTML=buildSolidSketch(s.id,data);solidSketchPanel.classList.add('visible');});
+
+    const formulas=[{cat:'Algebra',title:'Square of a Sum',expr:'(a + b)² = a² + 2ab + b²'},{cat:'Algebra',title:'Difference of Squares',expr:'a² − b² = (a − b)(a + b)'},{cat:'Graphs',title:'Straight Line',expr:'y = mx + c'},{cat:'Graphs',title:'Gradient',expr:'m = (y₂ − y₁) / (x₂ − x₁)'},{cat:'Sets',title:'Union Count',expr:'n(A ∪ B) = n(A) + n(B) − n(A ∩ B)'},{cat:'Sets',title:"De Morgan's Law",expr:"(A ∪ B)' = A' ∩ B'"},{cat:'Geometry',title:'Pythagoras',expr:'a² + b² = c²'},{cat:'Commercial',title:'Simple Interest',expr:'I = (P × R × T) / 100'}];
+    const formulaGrid=document.getElementById('formulaGrid');
+    function renderFormulas(cat='All'){const list=cat==='All'?formulas:formulas.filter(f=>f.cat===cat);formulaGrid.innerHTML=list.map(f=>`<div class="f-card"><div class="f-head"><span class="f-badge">${f.cat}</span><button class="copy-btn" data-copy="${f.expr}">Copy</button></div><div style="font-weight:700;">${f.title}</div><div class="f-expr">${f.expr}</div></div>`).join('');}
+    formulaGrid.addEventListener('click',(e)=>{if(e.target.matches('.copy-btn')){navigator.clipboard?.writeText(e.target.dataset.copy).catch(()=>{});e.target.textContent='Copied!';setTimeout(()=>e.target.textContent='Copy',1200);}});
+    document.getElementById('formulaFilters').addEventListener('click',(e)=>{if(!e.target.matches('.pill'))return;document.querySelectorAll('#formulaFilters .pill').forEach(p=>p.classList.remove('active'));e.target.classList.add('active');renderFormulas(e.target.dataset.cat);});
+
+    let calcStr='',calcAns=0,isDeg=true; const cExprEl=document.getElementById('calcExpr'),cOutEl=document.getElementById('calcOut');
+    document.getElementById('degRadBtn').addEventListener('click',(e)=>{isDeg=!isDeg;e.target.textContent=isDeg?'DEG':'RAD';});
+    function evalCalc(){if(!calcStr)return;try{const tokens=tokenizeMath(calcStr);if(!tokens)throw new Error();const val=evaluateMathTokens(tokens,0,isDeg);if(!Number.isFinite(val))throw new Error();const r=Math.round(val*1e10)/1e10;calcAns=r;cOutEl.textContent=r;}catch{cOutEl.textContent='Error';}}
+    document.getElementById('calcKeys').addEventListener('click',(e)=>{if(!e.target.matches('.ckey'))return;const val=e.target.dataset.val,act=e.target.dataset.action;if(act==='ac'){calcStr='';cOutEl.textContent='0';}else if(act==='del')calcStr=calcStr.slice(0,-1);else if(act==='ans')calcStr+=String(calcAns);else if(act==='fact'){const n=parseInt(calcStr||cOutEl.textContent,10);if(Number.isFinite(n)&&n>=0&&n<=170){let r=1;for(let i=2;i<=n;i++)r*=i;calcStr=String(r);calcAns=r;cOutEl.textContent=r;}else{cOutEl.textContent='Error';}}else if(act==='eq')evalCalc();else if(val)calcStr+=val;cExprEl.textContent=calcStr||'0';});
+
+    const quizData=[{q:'1. Find the gradient (m) of y = 3x - 2.',ans:'m = 3'},{q:'2. Find the y-intercept of y = 2x + 5.',ans:'(0, 5)'},{q:'3. Simplify (A ∪ B)\'.',ans:'A\' ∩ B\''},{q:'4. Volume of a cube of side a.',ans:'V = a³'},{q:'5. Expand (x + 3)(x - 3).',ans:'x² - 9'},{q:'6. Total surface area of a sphere.',ans:'4πr²'},{q:'7. If n(ε)=20, n(A)=12, find n(A\').',ans:'8'},{q:'8. Right triangle legs 3, 4 → hypotenuse?',ans:'5'},{q:'9. Volume of a cylinder.',ans:'πr²h'},{q:'10. Roots of x² - 4 = 0.',ans:'x = 2, -2'}];
+    document.getElementById('quizContainer').innerHTML=quizData.map(item=>`<div class="quiz-q"><div class="quiz-q-title">${item.q}</div><span class="quiz-ans">${item.ans}</span></div>`).join('');
+    document.getElementById('answerCheckBtn').addEventListener('click',()=>document.querySelectorAll('.quiz-ans').forEach(el=>el.classList.add('show')));
+    document.getElementById('hideAnswersBtn').addEventListener('click',()=>document.querySelectorAll('.quiz-ans').forEach(el=>el.classList.remove('show')));
+
+    let g1Score=0, g1Streak=0, g1Answer=0;
+    function newG1(){
+      const ops=['+','-','×','÷'], op=ops[Math.floor(Math.random()*ops.length)];
+      let a=Math.floor(Math.random()*12)+2, b=Math.floor(Math.random()*12)+2;
+      if(op==='-'){ if(a<b)[a,b]=[b,a]; g1Answer=a-b; } else if(op==='×'){ g1Answer=a*b; } else if(op==='÷'){ g1Answer=a; a=a*b; } else { g1Answer=a+b; }
+      document.getElementById('g1Question').textContent=`${a} ${op} ${b} = ?`;
+      const opts=new Set([g1Answer]); while(opts.size<4){ const delta=Math.floor(Math.random()*9)-4, c=g1Answer+(delta===0?2:delta); if(c>=0)opts.add(c); }
+      document.getElementById('g1Choices').innerHTML=[...opts].sort(()=>Math.random()-0.5).map(v=>`<button class="game-choice" data-v="${v}">${v}</button>`).join('');
+    }
+    document.getElementById('g1Choices').addEventListener('click',(e)=>{
+      const btn=e.target.closest('.game-choice'); if(!btn)return;
+      if(Number(btn.dataset.v)===g1Answer){ g1Score+=10; g1Streak++; document.getElementById('g1Feedback').textContent='Correct! Great speed.'; document.getElementById('g1Feedback').style.color='var(--green)'; }
+      else { g1Streak=0; document.getElementById('g1Feedback').textContent=`Oops! Answer was ${g1Answer}`; document.getElementById('g1Feedback').style.color='var(--red)'; }
+      document.getElementById('g1Score').textContent=`Score: ${g1Score}`; document.getElementById('g1Streak').textContent=`Streak: ${g1Streak}`; newG1();
+    });
+
+    let g2Score=0, g2Answer=0;
+    function newG2(){
+      const start=Math.floor(Math.random()*10)+1, step=Math.floor(Math.random()*6)+2, seq=[start, start+step, start+step*2, start+step*3]; g2Answer=start+step*4;
+      document.getElementById('g2Question').textContent=`${seq.join(', ')}, ?`;
+      const opts=new Set([g2Answer, g2Answer+step, g2Answer-1, g2Answer+2]);
+      document.getElementById('g2Choices').innerHTML=[...opts].sort(()=>Math.random()-0.5).map(v=>`<button class="game-choice" data-v="${v}">${v}</button>`).join('');
+    }
+    document.getElementById('g2Choices').addEventListener('click',(e)=>{
+      const btn=e.target.closest('.game-choice'); if(!btn)return;
+      if(Number(btn.dataset.v)===g2Answer){ g2Score+=10; document.getElementById('g2Feedback').textContent='Nice! You found the rule.'; document.getElementById('g2Feedback').style.color='var(--green)'; }
+      else { document.getElementById('g2Feedback').textContent=`Not quite! Next number was ${g2Answer}`; document.getElementById('g2Feedback').style.color='var(--red)'; }
+      document.getElementById('g2Score').textContent=`Score: ${g2Score}`; newG2();
+    });
+    document.getElementById('g2NextBtn').addEventListener('click', newG2);
+
+    updateSets(); renderSolidInputs(); renderFormulas(); newG1(); newG2();
+  </script>
+</body>
+</html>
